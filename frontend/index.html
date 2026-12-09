@@ -1,251 +1,576 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-mode="operator">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121c23">
   <title>Traçabilité logistique</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main>
-  <header>
-    <h1>Traçabilité logistique · Blockchain</h1>
-    <span class="muted" id="network"></span>
-  </header>
+<body data-view="wait">
+<a class="skip" href="#main">Aller au contenu</a>
 
-  <!-- Opération en cours : démarrage du nœud, création ou adhésion -->
-  <section class="card center" id="view-wait" hidden>
-    <div class="spinner"></div>
-    <h2 id="wait-title">Démarrage…</h2>
-    <p class="muted" id="wait-message"></p>
-  </section>
-
-  <!-- Première utilisation : cette machine ne fait partie d'aucun réseau -->
-  <section id="view-setup" hidden>
-    <div class="card">
-      <h2>Bienvenue</h2>
-      <p>Cette machine ne fait encore partie d'aucun réseau. Elle va héberger un <b>nœud</b> : une copie complète de la blockchain, synchronisée avec les autres machines.</p>
-      <p class="muted" id="setup-tools"></p>
-      <div id="setup-error"></div>
+<header class="shell-header">
+  <button type="button" class="shell-btn nav-toggle" id="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidenav"></button>
+  <a class="brand" href="#accueil">
+    <svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7v10M8.2 9.2l7.6 5.6M15.8 9.2l-7.6 5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="brand-name">Traçabilité logistique</span>
+  </a>
+  <p class="net-pill" id="network"></p>
+  <div class="header-tools">
+    <div class="mode-switch" role="group" aria-label="Niveau de détail">
+      <button type="button" data-set-mode="operator" aria-pressed="true" title="Ce que chaque action signifie pour le lot">Vue métier</button>
+      <button type="button" data-set-mode="technical" aria-pressed="false" title="Montre aussi les blocs, les hashs et les transactions">Vue blockchain</button>
     </div>
-    <div class="grid" id="setup-forms">
-      <form class="card" id="create-network">
-        <h2>Créer un réseau</h2>
-        <p class="muted">Pour la première machine. Elle devient le premier validateur, et vous devenez le Gestionnaire : c'est votre compte qui déploie le Smart Contract.</p>
-        <label>Nom du réseau</label><input name="networkName" value="Chaîne logistique" required>
-        <div class="row">
-          <div><label>Nom de cette machine</label><input name="nodeName" required></div>
-          <div><label>Adresse sur le réseau local</label><select name="host"></select></div>
-        </div>
-        <h3>Votre compte (Gestionnaire)</h3>
-        <div class="row">
-          <div><label>Nom ou organisation</label><input name="userName" value="MOA Logistique" required></div>
-          <div><label>Mot de passe</label><input name="password" type="password" minlength="4" required autocomplete="new-password"></div>
-        </div>
-        <div class="actions"><button>Créer le réseau</button></div>
-      </form>
-      <form class="card" id="join-network">
-        <h2>Rejoindre un réseau</h2>
-        <p class="muted">Demandez à un membre l'adresse et le code d'invitation affichés dans son onglet « Réseau ». Vous créerez votre compte utilisateur juste après.</p>
-        <label>Adresse d'une machine du réseau</label><input name="address" placeholder="192.168.1.12:3000" required>
-        <label>Code d'invitation</label><input name="code" placeholder="A1B2-C3D4" required autocomplete="off">
-        <label>Nom de cette machine</label><input name="nodeName" required>
-        <div class="actions"><button>Rejoindre</button></div>
-      </form>
-    </div>
-  </section>
-
-  <div id="view-app" hidden>
-    <div id="banner"></div>
-    <nav class="tabs" id="tabs"></nav>
-
-    <!-- Connexion ou création de compte (étape 1 du parcours) -->
-    <section data-panel="login" hidden>
-      <div class="grid">
-        <form class="card" id="login-form">
-          <h2>Se connecter</h2>
-          <p class="muted">Comptes enregistrés sur cette machine. Le mot de passe déchiffre votre clé privée, qui signe ensuite vos actions.</p>
-          <label>Compte</label><select name="account" id="login-account"></select>
-          <label>Mot de passe</label><input name="password" type="password" required autocomplete="current-password">
-          <div class="actions"><button>Se connecter</button></div>
-          <div id="login-result"></div>
-        </form>
-        <form class="card" id="register-form">
-          <h2>Créer un compte</h2>
-          <p class="muted">Un compte est une paire de clés générée ici. Il n'a aucun droit tant que le Gestionnaire n'a pas validé le rôle demandé.</p>
-          <label>Nom de l'acteur</label><input name="name" placeholder="Pharma Casablanca" required>
-          <label>Rôle demandé</label>
-          <select name="role">
-            <option value="supplier">Fournisseur / Producteur</option>
-            <option value="carrier">Transporteur / Logisticien</option>
-            <option value="recipient">Destinataire / Client final</option>
-            <option value="manager">Gestionnaire (MOA)</option>
-          </select>
-          <label>Mot de passe</label><input name="password" type="password" minlength="4" required autocomplete="new-password">
-          <div class="actions"><button>Générer les clés et demander le rôle</button></div>
-        </form>
-      </div>
-    </section>
-
-    <!-- Compte connecté -->
-    <section data-panel="account" hidden>
-      <div class="card" id="account-card"></div>
-    </section>
-
-    <!-- Fournisseur : Fct1 -->
-    <section data-panel="supplier" hidden>
-      <div class="grid">
-        <form class="card" id="create-form">
-          <h2>Créer un lot</h2>
-          <label>Nature de la marchandise</label>
-          <input name="nature" value="Vaccins antigrippaux" required>
-          <div class="row">
-            <div><label>Quantité</label><input name="quantity" type="number" value="500" min="1" required></div>
-            <div><label>Délai de livraison (min)</label><input name="deadlineMinutes" type="number" value="30" min="1" required></div>
-          </div>
-          <div class="row">
-            <div><label>Temp. min (°C)</label><input name="minTemp" type="number" step="0.1" value="2" required></div>
-            <div><label>Temp. max (°C)</label><input name="maxTemp" type="number" step="0.1" value="8" required></div>
-          </div>
-          <label>Destinataire</label>
-          <select name="recipient" id="recipient-choice" required></select>
-          <h3>Données privées (elles restent sur cette machine, seul leur hash est publié)</h3>
-          <div class="row">
-            <div><label>N° de lot interne</label><input name="numeroLot" value="VAX-2026-0412"></div>
-            <div><label>Prix unitaire (MAD)</label><input name="prix" type="number" value="85"></div>
-          </div>
-          <div class="actions"><button>Enregistrer sur la blockchain</button></div>
-          <div id="create-result"></div>
-        </form>
-        <div class="card">
-          <h2>Lots</h2>
-          <div class="table-wrap"><table id="supplier-lots"></table></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Transporteur : Fct2, Fct3 -->
-    <section data-panel="carrier" hidden>
-      <div class="grid">
-        <div class="card">
-          <h2>Scanner un lot et mettre à jour son statut</h2>
-          <label>Lot</label><select class="lot-select" id="carrier-lot" data-filter="open"></select>
-          <label>Nouveau statut</label>
-          <select id="carrier-status">
-            <option value="1">Pris en charge</option><option value="2">En douane</option>
-            <option value="3">En stockage</option><option value="4">En transit</option>
-          </select>
-          <label>Note (lieu, observation)</label><input id="carrier-note" placeholder="Entrepôt de Casablanca">
-          <div class="actions"><button id="btn-status">Enregistrer l'étape</button></div>
-        </div>
-        <div class="card">
-          <h2>Envoyer une mesure capteur (IoT)</h2>
-          <p class="muted">Normalement envoyée automatiquement par le capteur : voir <code>npm run iot</code>.</p>
-          <div class="row">
-            <div><label>Température (°C)</label><input id="iot-temp" type="number" step="0.1" value="5"></div>
-            <div><label>Position (lat, lon)</label><input id="iot-pos" value="32.2359, -7.9545"></div>
-          </div>
-          <div class="actions"><button id="btn-iot">Envoyer la mesure</button></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Gestionnaire : Fct4, Fct7, Fct8 -->
-    <section data-panel="manager" hidden>
-      <div class="kpis" id="kpis"></div>
-      <div class="card">
-        <h2>Demandes d'accès</h2>
-        <p class="muted">Chaque demande est une transaction envoyée depuis la machine du demandeur. Valider attribue le rôle dans le Smart Contract.</p>
-        <div class="table-wrap"><table id="requests"></table></div>
-      </div>
-      <div class="card">
-        <h2>Tous les lots</h2>
-        <div class="table-wrap"><table id="manager-lots"></table></div>
-      </div>
-      <div class="grid">
-        <div class="card">
-          <h2>Alertes du Smart Contract</h2>
-          <div class="table-wrap"><table id="alerts"></table></div>
-        </div>
-        <div class="card">
-          <h2>Paramétrer les règles d'un lot</h2>
-          <label>Lot</label><select class="lot-select" id="rules-lot" data-filter="open"></select>
-          <div class="row">
-            <div><label>Temp. min (°C)</label><input id="rules-min" type="number" step="0.1" value="2"></div>
-            <div><label>Temp. max (°C)</label><input id="rules-max" type="number" step="0.1" value="8"></div>
-          </div>
-          <label>Nouvelle date limite (dans N minutes)</label><input id="rules-deadline" type="number" value="30">
-          <div class="actions"><button id="btn-rules">Mettre à jour</button></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Annuaire des comptes</h2>
-        <div class="table-wrap"><table id="members"></table></div>
-      </div>
-    </section>
-
-    <!-- Destinataire : Fct5, Fct6 -->
-    <section data-panel="recipient" hidden>
-      <div class="card">
-        <h2>Réceptionner une livraison</h2>
-        <label>Lot</label><select class="lot-select" id="recipient-lot" data-filter="mine"></select>
-        <p><a id="recipient-trace" target="_blank">Consulter l'historique complet avant de signer →</a></p>
-        <div class="actions"><button id="btn-deliver">Valider la réception conforme</button></div>
-        <label>Ou refuser : motif du litige</label><input id="dispute-reason" placeholder="Colis endommagé, température hors plage…">
-        <div class="actions"><button class="danger" id="btn-dispute">Ouvrir un litige</button></div>
-      </div>
-    </section>
-
-    <!-- Nœuds, connexions entre machines, validateurs -->
-    <section data-panel="network" hidden>
-      <div class="card" id="net-summary"></div>
-      <div class="card" id="net-invite" hidden></div>
-      <div class="card">
-        <h2>Nœuds du réseau</h2>
-        <p class="muted">Un <b>validateur</b> vote sur chaque bloc. Un simple <b>nœud</b> garde une copie de la chaîne et relaie les transactions, sans voter. Un validateur est ajouté ou retiré quand plus de la moitié des validateurs votent dans ce sens.</p>
-        <div class="table-wrap"><table id="net-nodes"></table></div>
-        <div class="actions"><button class="secondary" id="btn-diagnose">Diagnostiquer les connexions</button></div>
-        <div id="net-diagnosis"></div>
-      </div>
-      <div class="card" id="net-admin" hidden>
-        <h2>Réglages de cette machine</h2>
-        <div class="grid">
-          <div>
-            <label>Adresse annoncée aux autres nœuds</label>
-            <select id="host-choice"></select>
-            <div class="actions"><button class="secondary" id="btn-host">Changer et redémarrer le nœud</button></div>
-          </div>
-          <div>
-            <label>Retrouver le réseau via l'adresse d'une machine</label>
-            <input id="reconnect-address" placeholder="192.168.1.12:3000">
-            <div class="actions"><button class="secondary" id="btn-reconnect">Se reconnecter</button></div>
-          </div>
-        </div>
-        <h3>Quitter le réseau</h3>
-        <p class="muted">Efface le nœud et sa copie de la chaîne sur cette machine. Les comptes utilisateurs sont conservés.</p>
-        <div class="actions"><button class="danger" id="btn-leave">Quitter le réseau</button></div>
-      </div>
-    </section>
-
-    <!-- Consensus et explorateur de blocs -->
-    <section data-panel="chain" hidden>
-      <div class="card" id="network-card"></div>
-      <div class="card">
-        <h2>Derniers blocs</h2>
-        <p class="muted">Chaque bloc contient le hash du bloc précédent : modifier un ancien bloc changerait son hash et casserait le lien avec tous les blocs suivants. La clé publique de chaque signataire est retrouvée à partir de la signature de sa transaction.</p>
-        <div id="blocks"></div>
-      </div>
-    </section>
-
-    <!-- Coulisses : détail de la dernière action -->
-    <section class="card" id="coulisses" hidden>
-      <h2>Ce qui vient de se passer en coulisses</h2>
-      <div id="coulisses-result"></div>
-      <ol class="steps" id="coulisses-steps"></ol>
-    </section>
+    <a class="shell-link" id="login-link" href="#accueil" hidden></a>
+    <button type="button" class="shell-btn rail-btn tech" id="rail-btn" aria-controls="coulisses" aria-expanded="false" hidden></button>
+    <button type="button" class="shell-btn bell-btn" id="bell-btn" popovertarget="bell-menu" hidden></button>
+    <button type="button" class="account-btn" id="account-btn" popovertarget="account-menu" hidden></button>
   </div>
-</main>
+</header>
+
+<div id="account-menu" class="account-menu" popover></div>
+<div id="bell-menu" class="account-menu bell-menu" popover aria-labelledby="h-bell"></div>
+
+<div class="shell">
+  <nav class="sidenav" id="sidenav" aria-label="Sections">
+    <ul class="nav-list" id="nav-list"></ul>
+    <div class="sidenav-foot">
+      <p class="net-pill" id="network-nav"></p>
+      <div class="mode-switch" role="group" aria-label="Niveau de détail">
+        <button type="button" data-set-mode="operator" aria-pressed="true">Vue métier</button>
+        <button type="button" data-set-mode="technical" aria-pressed="false">Vue blockchain</button>
+      </div>
+    </div>
+  </nav>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main id="main" tabindex="-1">
+    <!-- Opération en cours : démarrage du nœud, création ou adhésion -->
+    <section class="wait" id="view-wait" hidden>
+      <div class="band-bar" aria-hidden="true"><span></span></div>
+      <h1 class="page-title" id="wait-title" role="status">Démarrage…</h1>
+      <p class="muted" id="wait-message"></p>
+      <div id="wait-steps"></div>
+    </section>
+
+    <!-- Première utilisation : cette machine ne fait partie d'aucun réseau -->
+    <section id="view-setup" hidden>
+      <header class="page-head">
+        <div>
+          <h1 class="page-title">Bienvenue</h1>
+          <p class="page-desc">Cette machine ne fait encore partie d'aucun réseau. Elle va devenir un <span class="term">nœud<button type="button" class="term-q" data-term="noeud" aria-label="Qu'est-ce que « Machine (nœud) » ?" aria-expanded="false"></button></span> : une copie complète de la <span class="term">blockchain<button type="button" class="term-q" data-term="blockchain" aria-label="Qu'est-ce que « Blockchain » ?" aria-expanded="false"></button></span>, tenue à jour avec les autres machines.</p>
+          <p class="hint" id="setup-tools"></p>
+        </div>
+      </header>
+      <div id="setup-error" role="alert"></div>
+      <div class="grid" id="setup-forms">
+        <form class="card" id="create-network">
+          <h2>Créer un réseau</h2>
+          <p class="muted">Pour la première machine. Elle devient le premier validateur, et vous devenez le Gestionnaire : c'est votre compte qui installe le Smart Contract.</p>
+          <label for="cn-network">Nom du réseau</label><input id="cn-network" name="networkName" value="Chaîne logistique" required>
+          <div class="row">
+            <div><label for="cn-node">Nom de cette machine</label><input id="cn-node" name="nodeName" required></div>
+            <div><label for="cn-host">Adresse sur le réseau local</label><select id="cn-host" name="host"></select></div>
+          </div>
+          <fieldset>
+            <legend>Votre compte (Gestionnaire)</legend>
+            <label for="cn-user">Nom ou organisation</label><input id="cn-user" name="userName" placeholder="ex. MOA Logistique" required>
+            <div class="row">
+              <div><label for="cn-pass">Mot de passe</label><input id="cn-pass" name="password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="cn-pass-hint"></div>
+              <div><label for="cn-pass2">Confirmer le mot de passe</label><input id="cn-pass2" name="password2" type="password" required autocomplete="new-password"></div>
+            </div>
+            <p class="hint" id="cn-pass-hint">8 caractères minimum. Il chiffre votre clé de signature et <b>ne peut pas être récupéré</b> : notez-le.</p>
+          </fieldset>
+          <div class="actions"><button type="submit">Créer le réseau</button></div>
+        </form>
+        <form class="card" id="join-network">
+          <h2>Rejoindre un réseau</h2>
+          <p class="muted">Demandez à un membre l'adresse et le code d'invitation affichés sur sa page « Réseau ». Vous créerez votre compte juste après.</p>
+          <label for="jn-address">Adresse d'une machine du réseau</label><input id="jn-address" name="address" placeholder="192.168.1.12:3000" required>
+          <label for="jn-code">Code d'invitation</label><input id="jn-code" name="code" placeholder="A1B2-C3D4" required autocomplete="off">
+          <label for="jn-node">Nom de cette machine</label><input id="jn-node" name="nodeName" required>
+          <div class="actions"><button type="submit">Rejoindre</button></div>
+        </form>
+      </div>
+    </section>
+
+    <div id="view-app" hidden>
+      <div id="banner"></div>
+
+      <!-- Connexion : choix du compte, ou création (étape 1 du parcours) -->
+      <section data-panel="login" id="panel-login" aria-labelledby="h-login" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-login">Se connecter</h1>
+            <p class="page-desc">Comptes enregistrés sur cette machine. Le mot de passe déverrouille votre clé, qui signe ensuite vos actions.</p>
+          </div>
+        </header>
+        <div id="login-context"></div>
+        <form class="card narrow" id="login-form">
+          <fieldset>
+            <legend>Compte</legend>
+            <div class="tiles" id="login-accounts"></div>
+          </fieldset>
+          <label for="login-pass">Mot de passe</label><input id="login-pass" name="password" type="password" required autocomplete="current-password">
+          <div class="actions"><button type="submit">Se connecter</button></div>
+          <div id="login-result" role="alert"></div>
+        </form>
+        <p class="switch-line" id="to-register-line"><span class="muted">Pas encore de compte sur cette machine ?</span> <button type="button" class="ghost" id="to-register">Créer un compte</button></p>
+
+        <form class="card narrow" id="register-form" hidden>
+          <p class="muted">Le compte est créé sur cette machine. Il n'a aucun droit tant que le Gestionnaire n'a pas validé le rôle demandé.</p>
+          <label for="rg-name">Nom de l'acteur</label><input id="rg-name" name="name" placeholder="ex. Pharma Casablanca" required maxlength="64">
+          <fieldset>
+            <legend>Rôle demandé</legend>
+            <div class="tiles roles" id="rg-roles"></div>
+          </fieldset>
+          <div class="row">
+            <div><label for="rg-pass">Mot de passe</label><input id="rg-pass" name="password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="rg-pass-hint"></div>
+            <div><label for="rg-pass2">Confirmer</label><input id="rg-pass2" name="password2" type="password" required autocomplete="new-password"></div>
+          </div>
+          <p class="hint" id="rg-pass-hint">8 caractères minimum. Il chiffre votre clé de signature et <b>ne peut pas être récupéré</b>.</p>
+          <div class="actions"><button type="submit">Créer le compte et demander le rôle</button><button type="button" class="secondary" id="to-login">Retour aux comptes</button></div>
+        </form>
+      </section>
+
+      <!-- Compte connecté (menu du compte, ou accueil tant qu'aucun rôle n'est validé) -->
+      <section data-panel="account" id="panel-account" aria-labelledby="h-account" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-account">Mon compte</h1>
+            <p class="page-desc" id="account-desc"></p>
+          </div>
+        </header>
+        <div class="card narrow" id="account-card"></div>
+        <div id="account-outcome"></div>
+      </section>
+
+      <!-- Fournisseur : Fct1 -->
+      <section data-panel="supplier" id="panel-supplier" aria-labelledby="h-supplier" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-supplier">Fournisseur</h1>
+            <p class="page-desc">Crée les lots et obtient leur QR Code.</p>
+          </div>
+        </header>
+        <div class="home-split">
+          <div>
+            <form class="card" id="create-form" novalidate>
+              <h2>Créer un lot</h2>
+              <label for="sp-nature">Nature de la marchandise</label>
+              <input id="sp-nature" name="nature" placeholder="ex. Vaccins antigrippaux" required maxlength="80">
+              <div class="row">
+                <div><label for="sp-qty">Quantité</label><input id="sp-qty" name="quantity" type="number" inputmode="numeric" min="1" step="1" placeholder="ex. 500" required></div>
+                <div><label for="sp-recipient">Destinataire</label><select id="sp-recipient" name="recipient" required aria-describedby="sp-recipient-hint"></select></div>
+              </div>
+              <p class="hint" id="sp-recipient-hint" hidden></p>
+              <fieldset>
+                <legend>Plage de température tolérée</legend>
+                <div class="row">
+                  <div><label for="sp-min">Minimum (°C)</label><input id="sp-min" name="minTemp" type="number" inputmode="decimal" step="0.1" placeholder="ex. 2" required></div>
+                  <div><label for="sp-max">Maximum (°C)</label><input id="sp-max" name="maxTemp" type="number" inputmode="decimal" step="0.1" placeholder="ex. 8" required></div>
+                </div>
+                <p class="hint range-preview" id="sp-range-preview" aria-live="polite"></p>
+              </fieldset>
+              <label for="sp-deadline">Livraison attendue au plus tard</label>
+              <input id="sp-deadline" name="deadline" type="datetime-local" required aria-describedby="sp-deadline-read">
+              <p class="hint date-read" id="sp-deadline-read" aria-live="polite"></p>
+              <div class="quick" aria-label="Échéances rapides"><span class="muted">Dans</span><button type="button" class="chip" data-quick="30" data-for="sp-deadline">30 min</button><button type="button" class="chip" data-quick="120" data-for="sp-deadline">2 h</button><button type="button" class="chip" data-quick="1440" data-for="sp-deadline">24 h</button></div>
+              <fieldset>
+                <legend>Données privées</legend>
+                <p class="hint">Elles restent sur cette machine. Seule leur empreinte (hash) est publiée, ce qui prouve plus tard qu'elles n'ont pas été modifiées.</p>
+                <div class="row">
+                  <div><label for="sp-ref">N° de lot interne</label><input id="sp-ref" name="numeroLot" placeholder="ex. VAX-2026-0412" aria-describedby="sp-ref-warning"></div>
+                  <div><label for="sp-price">Prix unitaire (MAD)</label><input id="sp-price" name="prix" type="number" inputmode="decimal" min="0" step="0.01" placeholder="ex. 85"></div>
+                </div>
+                <p class="hint warn" id="sp-ref-warning" hidden></p>
+              </fieldset>
+              <div id="sp-qr-scope"></div>
+              <div class="actions"><button type="submit">Vérifier et enregistrer le lot…</button></div>
+            </form>
+            <section class="card created" id="create-success" aria-labelledby="h-created" tabindex="-1" hidden></section>
+          </div>
+          <section class="card flush" aria-labelledby="h-shipments">
+            <div class="card-head padded"><h2 id="h-shipments">Mes expéditions</h2><span class="muted num" id="shipments-count"></span></div>
+            <div class="table-wrap"><table class="stack data" id="shipments"></table></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Transporteur : Fct2, Fct3 -->
+      <section data-panel="carrier" id="panel-carrier" aria-labelledby="h-carrier" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-carrier">Transporteur</h1>
+            <p class="page-desc">Enregistre les étapes du transport et les mesures des capteurs.</p>
+          </div>
+        </header>
+        <section class="card flush" aria-labelledby="h-missions">
+          <div class="card-head padded">
+            <h2 id="h-missions">Mes missions <span class="muted num" id="missions-count"></span></h2>
+            <div class="head-actions">
+              <button type="button" class="small" id="btn-scan" hidden>Scanner le QR Code</button>
+              <button type="button" class="small secondary" id="btn-paste" aria-expanded="false" aria-controls="find-lot">Coller un lien</button>
+            </div>
+          </div>
+          <div class="find-lot" id="find-lot" hidden>
+            <div class="grow">
+              <label for="carrier-link">Lien du QR Code collé sur le colis</label>
+              <input id="carrier-link" placeholder="http://…/lot.html?id=0x…" autocomplete="off" aria-describedby="carrier-link-msg carrier-scan-hint">
+            </div>
+            <p class="hint" id="carrier-scan-hint" hidden></p>
+            <p class="hint" id="carrier-link-msg" role="status"></p>
+          </div>
+          <p class="hint padded-x">Les lots en cours sur le réseau, les plus urgents d'abord. Ouvrez un lot pour signer une étape ou une mesure.</p>
+          <div class="table-wrap"><table class="stack data" id="missions"></table></div>
+        </section>
+      </section>
+
+      <!-- Gestionnaire : Fct4, Fct7, Fct8 -->
+      <section data-panel="manager" id="panel-manager" aria-labelledby="h-manager" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-manager">Gestionnaire</h1>
+            <p class="page-desc">Valide les accès, suit les lots et les alertes, règle les seuils.</p>
+          </div>
+          <div class="page-actions"><a class="button secondary" href="#lots">Voir les lots</a></div>
+        </header>
+        <div class="kpis" id="mgr-kpis"></div>
+        <section class="card flush inbox" id="inbox" aria-labelledby="h-inbox"></section>
+        <div class="card" id="requests-card">
+          <h2>Demandes d'accès</h2>
+          <p class="hint tech">Chaque demande est une transaction envoyée depuis la machine du demandeur. Valider attribue le rôle dans le Smart Contract.</p>
+          <div class="table-wrap"><table class="stack" id="requests"></table></div>
+          <div class="actions" id="requests-bulk" hidden></div>
+        </div>
+        <details class="card" id="directory">
+          <summary><h2>Annuaire des comptes <span class="muted" id="members-count"></span></h2></summary>
+          <div class="table-wrap"><table class="stack" id="members"></table></div>
+        </details>
+      </section>
+
+      <!-- Destinataire : Fct5, Fct6 -->
+      <section data-panel="recipient" id="panel-recipient" aria-labelledby="h-recipient" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-recipient">Destinataire</h1>
+            <p class="page-desc">Valide la réception d'une livraison ou ouvre un litige.</p>
+          </div>
+        </header>
+        <section class="card flush" aria-labelledby="h-expected">
+          <div class="card-head padded"><h2 id="h-expected">Livraisons attendues</h2><span class="muted num" id="expected-count"></span></div>
+          <p class="hint padded-x">Ouvrez une livraison pour voir sa courbe de température et son parcours, puis signer la réception ou refuser le lot.</p>
+          <div class="table-wrap"><table class="stack data" id="expected"></table></div>
+        </section>
+        <details class="card flush" id="received-card">
+          <summary class="padded"><h2>Livraisons clôturées <span class="muted num" id="received-count"></span></h2></summary>
+          <div class="table-wrap"><table class="stack data" id="received"></table></div>
+        </details>
+      </section>
+
+      <!-- Tous les lots du réseau : une seule liste, pour tous les rôles -->
+      <section data-panel="lots" id="panel-lots" aria-labelledby="h-lots" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-lots">Lots</h1>
+            <p class="page-desc">Tous les lots du réseau, lus sur la blockchain. Le nom d'un lot ouvre son dossier.</p>
+          </div>
+          <p class="page-meta num" id="lots-totals"></p>
+        </header>
+        <div class="card flush" id="lots-card">
+          <div class="toolbar">
+            <label class="sr-only" for="lots-q">Rechercher un lot</label>
+            <div class="search">
+              <span class="search-icon" id="lots-q-icon"></span>
+              <input type="search" id="lots-q" data-search="lots" placeholder="Rechercher : nature, n° interne, acteur">
+            </div>
+            <div class="chips" role="group" aria-label="Filtrer les lots">
+              <button type="button" class="chip" data-chip="all" aria-pressed="true">Tous</button>
+              <button type="button" class="chip" data-chip="open" aria-pressed="false">En cours</button>
+              <button type="button" class="chip" data-chip="problem" aria-pressed="false">Anomalies</button>
+              <button type="button" class="chip" data-chip="delivered" aria-pressed="false">Livrés</button>
+              <button type="button" class="chip" data-chip="dispute" aria-pressed="false">Litiges</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table class="stack data" id="lots-table"></table></div>
+        </div>
+      </section>
+
+      <!-- Dossier d'un lot : état, preuves et action du rôle, au même endroit -->
+      <section data-panel="lot" id="panel-lot" aria-labelledby="h-lot" hidden>
+        <a class="back-link" id="lot-back" href="#lots"></a>
+        <header class="page-head lot-head">
+          <div>
+            <h1 class="page-title" id="h-lot">Lot</h1>
+            <p class="lot-pills" id="lot-pills"></p>
+            <p class="page-desc" id="lot-sub"></p>
+          </div>
+          <div class="page-actions" id="lot-actions"></div>
+        </header>
+        <div id="lot-state"></div>
+        <div id="lot-body" hidden>
+          <div class="kpis" id="lot-kpis"></div>
+          <div class="card stepper-card"><ol class="stepper" id="lot-stepper" aria-label="Étapes du lot"></ol><p class="stepper-now" id="lot-step-now" aria-hidden="true"></p></div>
+          <div class="tabs" role="tablist" aria-label="Dossier du lot" id="lot-tabs">
+            <button type="button" role="tab" id="tab-summary" aria-controls="tp-summary" data-tab="summary">Résumé</button>
+            <button type="button" role="tab" id="tab-temperature" aria-controls="tp-temperature" data-tab="temperature">Température</button>
+            <button type="button" role="tab" id="tab-journey" aria-controls="tp-journey" data-tab="journey">Parcours</button>
+            <button type="button" role="tab" id="tab-proof" aria-controls="tp-proof" data-tab="proof">Preuve</button>
+          </div>
+
+          <div role="tabpanel" id="tp-summary" aria-labelledby="tab-summary" tabindex="0">
+            <div class="dossier">
+              <section class="card story" id="lot-story" aria-labelledby="h-story"></section>
+                <section class="card lot-action" id="lot-action" aria-labelledby="h-action" tabindex="-1" hidden>
+                  <h2 id="h-action">Votre action</h2>
+                  <div id="lot-action-ctx"></div>
+
+                  <!-- Transporteur : une étape, puis une mesure -->
+                  <form id="status-form" class="action-form" data-role="carrier" hidden>
+                    <h3>Enregistrer une étape</h3>
+                    <fieldset class="step-choices" id="step-choices">
+                      <legend class="sr-only">Nouvelle étape</legend>
+                    </fieldset>
+                    <p class="hint warn" id="carrier-status-hint" role="status"></p>
+                    <label for="carrier-note">Lieu ou observation <span class="muted">(facultatif)</span></label><input id="carrier-note" placeholder="ex. Entrepôt de Casablanca" maxlength="200">
+                    <div class="actions"><button type="submit">Signer l'étape</button></div>
+                  </form>
+                  <form id="iot-form" class="action-form" data-role="carrier" novalidate hidden>
+                    <h3>Envoyer une mesure capteur</h3>
+                    <p class="hint">Normalement envoyée par le capteur du colis. Saisie manuelle pour un contrôle ou un test<span class="tech"> (simulateur : <code>npm run iot</code>)</span>.</p>
+                    <label for="iot-temp">Température (°C)</label><input id="iot-temp" type="number" inputmode="decimal" step="0.1" min="-80" max="80" placeholder="ex. 5" aria-describedby="iot-temp-read">
+                    <p class="hint temp-read" id="iot-temp-read" aria-live="polite"></p>
+                    <div class="row">
+                      <div><label for="iot-lat">Latitude <span class="muted">(facultatif)</span></label><input id="iot-lat" type="number" inputmode="decimal" step="any" min="-90" max="90" placeholder="ex. 32.2359"></div>
+                      <div><label for="iot-lon">Longitude <span class="muted">(facultatif)</span></label><input id="iot-lon" type="number" inputmode="decimal" step="any" min="-180" max="180" placeholder="ex. -7.9545"></div>
+                    </div>
+                    <div class="actions">
+                      <button type="submit">Signer la mesure</button>
+                      <button type="button" class="secondary" id="btn-geo">Utiliser ma position</button>
+                    </div>
+                    <p class="hint" id="geo-msg" role="status"></p>
+                  </form>
+
+                  <!-- Destinataire : constat à la réception -->
+                  <form id="receive-form" class="action-form receive" data-role="recipient" hidden>
+                    <fieldset class="verdict" id="verdict">
+                      <legend>Votre constat à la réception</legend>
+                      <label class="choice"><input type="radio" name="verdict" value="ok"><span><b>Conforme</b><span class="muted">Je signe la réception. Le lot est clôturé.</span></span></label>
+                      <label class="choice"><input type="radio" name="verdict" value="dispute"><span><b>Non conforme</b><span class="muted">Je refuse la livraison et j'ouvre un litige. Le lot est clôturé en litige.</span></span></label>
+                    </fieldset>
+                    <div id="dispute-box" hidden>
+                      <label for="dispute-reason">Motif du refus</label>
+                      <textarea id="dispute-reason" rows="3" maxlength="300" aria-describedby="dispute-reason-hint" placeholder="ex. Colis endommagé, scellé rompu, température hors plage à l'ouverture…"></textarea>
+                      <p class="hint" id="dispute-reason-hint">Ce motif sera visible par toute personne qui scanne le QR Code du colis.</p>
+                    </div>
+                    <div class="actions"><button type="submit" id="btn-receive" disabled>Choisissez votre constat</button></div>
+                  </form>
+
+                  <!-- Gestionnaire : règles du lot -->
+                  <details class="action-form rules" id="rules-details" data-role="manager" hidden>
+                    <summary>Modifier les règles de ce lot</summary>
+                    <form id="rules-form">
+                      <p class="hint" id="rules-current"></p>
+                      <div class="row">
+                        <div><label for="rules-min">Minimum (°C)</label><input id="rules-min" type="number" inputmode="decimal" step="0.1" required></div>
+                        <div><label for="rules-max">Maximum (°C)</label><input id="rules-max" type="number" inputmode="decimal" step="0.1" required></div>
+                      </div>
+                      <label for="rules-deadline">Nouvelle échéance</label><input id="rules-deadline" type="datetime-local" required aria-describedby="rules-deadline-read">
+                      <p class="hint date-read" id="rules-deadline-read" aria-live="polite"></p>
+                      <div class="quick" aria-label="Échéances rapides"><span class="muted">Dans</span><button type="button" class="chip" data-quick="30" data-for="rules-deadline">30 min</button><button type="button" class="chip" data-quick="120" data-for="rules-deadline">2 h</button><button type="button" class="chip" data-quick="1440" data-for="rules-deadline">24 h</button></div>
+                      <label for="rules-reason">Motif de la modification</label>
+                      <textarea id="rules-reason" rows="2" maxlength="200" required aria-describedby="rules-reason-hint" placeholder="ex. Plage saisie par erreur à la création ; retard en douane confirmé"></textarea>
+                      <p class="hint" id="rules-reason-hint">Joint à la transaction et affiché sur la page publique du lot, avec l'ancienne et la nouvelle valeur.</p>
+                      <div class="actions"><button type="submit">Signer les nouvelles règles…</button></div>
+                    </form>
+                  </details>
+                  <div id="lot-outcome"></div>
+                </section>
+              <section class="card" id="lot-actors" aria-labelledby="h-actors"></section>
+            </div>
+            <section class="card chart" id="lot-chart" aria-labelledby="h-chart"></section>
+          </div>
+
+          <div role="tabpanel" id="tp-temperature" aria-labelledby="tab-temperature" tabindex="0" hidden>
+            <div class="kpis" id="lot-stats"></div>
+            <section class="card chart" id="lot-chart-full" aria-label="Courbe de température"></section>
+          </div>
+          <div role="tabpanel" id="tp-journey" aria-labelledby="tab-journey" tabindex="0" hidden>
+            <section class="card" id="lot-journey" aria-label="Parcours signé"></section>
+          </div>
+          <div role="tabpanel" id="tp-proof" aria-labelledby="tab-proof" tabindex="0" hidden>
+            <section class="card" id="lot-proof" aria-label="Preuve"></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alertes levées par le Smart Contract -->
+      <section data-panel="alerts" id="panel-alerts" aria-labelledby="h-alerts" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-alerts">Alertes</h1>
+            <p class="page-desc">Levées automatiquement<span class="tech"> par le Smart Contract</span>, sans intervention humaine : <span class="term">rupture de la chaîne du froid<button type="button" class="term-q" data-term="rupture" aria-label="Qu'est-ce que « Rupture de la chaîne du froid » ?" aria-expanded="false"></button></span> ou <span class="term">échéance<button type="button" class="term-q" data-term="echeance" aria-label="Qu'est-ce que « Échéance » ?" aria-expanded="false"></button></span> dépassée.</p>
+          </div>
+        </header>
+        <div class="card flush">
+          <div class="table-wrap"><table class="stack data" id="alerts"></table></div>
+        </div>
+      </section>
+
+      <!-- Nœuds, connexions entre machines, validateurs -->
+      <section data-panel="network" id="panel-network" aria-labelledby="h-network" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-network">Réseau</h1>
+            <p class="page-desc">Les machines du réseau, leurs connexions et l'<span class="term">accord<button type="button" class="term-q" data-term="accord" aria-label="Qu'est-ce que « Accord du réseau » ?" aria-expanded="false"></button></span> qui valide chaque bloc.</p>
+          </div>
+          <p class="fresh" id="net-fresh"></p>
+        </header>
+        <section class="card net-top" aria-labelledby="h-net-name">
+          <div class="net-map">
+            <div class="card-head"><h2 id="h-net-name"></h2><span id="net-health"></span></div>
+            <div class="topology" id="net-topology"><div class="skel" aria-hidden="true"><span></span><span></span><span></span></div></div>
+          </div>
+          <div class="net-quorum" id="net-quorum"></div>
+        </section>
+        <div class="net-split">
+          <section class="card" id="net-summary" aria-labelledby="h-net-machine"></section>
+          <section class="card" aria-labelledby="h-net-feed">
+            <h2 id="h-net-feed">Ce qui se passe sur le réseau</h2>
+            <ol class="net-feed" id="net-feed"></ol>
+          </section>
+        </div>
+        <div class="card" id="net-invite" hidden></div>
+        <div class="card">
+          <h2>Nœuds du réseau</h2>
+          <p class="hint">Un <span class="term">validateur<button type="button" class="term-q" data-term="validateur" aria-label="Qu'est-ce que « Validateur » ?" aria-expanded="false"></button></span> approuve les nouveaux blocs ; un simple <span class="term">nœud<button type="button" class="term-q" data-term="noeud" aria-label="Qu'est-ce que « Machine (nœud) » ?" aria-expanded="false"></button></span> garde une copie et relaie les actions, sans voter. Retirer un validateur demande un vote de la majorité.</p>
+          <p class="hint" id="net-vote-hint" role="status"></p>
+          <div class="table-wrap"><table class="stack" id="net-nodes"></table></div>
+          <div class="actions"><button type="button" class="secondary" id="btn-diagnose">Diagnostiquer les connexions</button></div>
+          <div id="net-diagnosis" role="status"></div>
+        </div>
+        <details class="card" id="net-admin" hidden>
+          <summary><h2>Réglages avancés de cette machine</h2></summary>
+          <div>
+            <label for="public-url">Adresse publique de la page de suivi</label>
+            <input id="public-url" inputmode="url" autocomplete="off" placeholder="https://suivi.mon-entreprise.ma" aria-describedby="public-url-hint">
+            <p class="hint" id="public-url-hint">Encodée dans les QR Codes de cette machine : elle doit ouvrir cette application depuis Internet. Laissez vide pour utiliser l'adresse de ce navigateur.</p>
+            <div class="actions"><button type="button" class="secondary" id="btn-public-url">Enregistrer l'adresse</button></div>
+          </div>
+          <div class="grid">
+            <div>
+              <label for="host-choice">Adresse P2P annoncée aux autres nœuds</label>
+              <select id="host-choice"></select>
+              <p class="hint">Changer d'adresse redémarre le nœud (environ 20 secondes d'interruption).</p>
+              <div class="actions"><button type="button" class="secondary" id="btn-host">Changer et redémarrer le nœud</button></div>
+            </div>
+            <div>
+              <label for="reconnect-address">Retrouver le réseau via l'adresse d'une machine</label>
+              <input id="reconnect-address" placeholder="192.168.1.12:3000">
+              <div class="actions"><button type="button" class="secondary" id="btn-reconnect">Se reconnecter</button></div>
+            </div>
+          </div>
+          <h3>Quitter le réseau</h3>
+          <p class="hint">Efface le nœud et sa copie de la chaîne sur cette machine. Les comptes utilisateurs sont conservés.</p>
+          <div class="actions"><button type="button" class="danger" id="btn-leave">Quitter le réseau…</button></div>
+        </details>
+      </section>
+
+      <!-- Registre : consensus et explorateur de blocs -->
+      <!-- Glossaire : chaque mot de l'application en une phrase -->
+      <section data-panel="glossary" id="panel-glossary" aria-labelledby="h-glossary" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-glossary">Glossaire</h1>
+            <p class="page-desc">Les mots du transport et de la blockchain, chacun en une phrase. Dans l'application, le bouton <span class="term-q demo" aria-hidden="true"></span> à côté d'un mot ouvre sa définition sur place.</p>
+          </div>
+        </header>
+        <div class="glossary-search">
+          <label for="glossary-q">Chercher un mot</label>
+          <input id="glossary-q" type="search" autocomplete="off" placeholder="ex. empreinte, validateur, litige">
+        </div>
+        <div id="glossary"></div>
+      </section>
+
+      <section data-panel="chain" id="panel-chain" aria-labelledby="h-chain" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-chain">Registre</h1>
+            <p class="page-desc">La <span class="term">blockchain<button type="button" class="term-q" data-term="blockchain" aria-label="Qu'est-ce que « Blockchain » ?" aria-expanded="false"></button></span> partagée : chaque <span class="term">inscription<button type="button" class="term-q" data-term="inscription" aria-label="Qu'est-ce que « Inscription » ?" aria-expanded="false"></button></span>, le <span class="term">bloc<button type="button" class="term-q" data-term="bloc" aria-label="Qu'est-ce que « Bloc » ?" aria-expanded="false"></button></span> qui la contient et qui l'a signée.</p>
+          </div>
+          <p class="fresh" id="chain-fresh"></p>
+        </header>
+        <div class="card flush kpis chain-kpis" id="chain-kpis"></div>
+        <details class="card tech chain-tech" id="network-card"></details>
+        <section class="card beat" aria-labelledby="h-beat">
+          <div class="card-head">
+            <h2 id="h-beat">Battement de la chaîne</h2>
+            <div class="seg" role="group" aria-label="Période affichée" id="beat-range">
+              <button type="button" data-range="1800">30 min</button><button type="button" data-range="10800">3 h</button><button type="button" data-range="86400">24 h</button><button type="button" data-range="0">Tout</button>
+            </div>
+          </div>
+          <div class="beat-strip" id="beat-strip"><div class="skel" aria-hidden="true"><span></span><span></span><span></span></div></div>
+          <p class="beat-legend" id="beat-legend"></p>
+        </section>
+        <div class="ledger">
+          <section class="card flush" aria-labelledby="blocks-title">
+            <div class="card-head padded">
+              <h2 id="blocks-title">Inscriptions</h2>
+              <label class="check"><input type="checkbox" id="show-empty"> Derniers blocs, vides compris</label>
+            </div>
+            <div id="blocks"><p class="sr-only" role="status">Lecture de la blockchain…</p><div class="skel" aria-hidden="true"><span></span><span></span><span></span></div></div>
+          </section>
+          <section class="card block-panel" id="chain-block" aria-labelledby="h-block" tabindex="-1"></section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Coulisses : ce que fait la blockchain, en direct (ouvert en vue blockchain, tiroir en vue métier) -->
+  <aside class="coulisses" id="coulisses" aria-labelledby="h-coulisses" tabindex="-1" hidden>
+    <div class="rail-head">
+      <h2 id="h-coulisses">Coulisses</h2>
+      <button type="button" class="shell-btn" id="rail-close" aria-label="Fermer les coulisses"></button>
+    </div>
+    <section class="rail-sec" aria-labelledby="h-rail-action">
+      <h3 id="h-rail-action">Votre dernière action</h3>
+      <div id="rail-action" aria-live="polite"></div>
+    </section>
+    <section class="rail-sec" aria-labelledby="h-rail-blocks">
+      <h3 id="h-rail-blocks">Derniers blocs</h3>
+      <ol class="rail-blocks" id="rail-blocks"></ol>
+      <a class="rail-more" href="#registre">Ouvrir le registre</a>
+    </section>
+  </aside>
+</div>
+<div class="scrim rail-scrim" id="rail-scrim" hidden></div>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <div class="dialog-body">
+      <h2 id="confirm-title"></h2>
+      <div id="confirm-body"></div>
+    </div>
+    <div class="dialog-foot">
+      <button value="cancel" class="secondary">Annuler</button>
+      <button value="ok" id="confirm-ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="scanner" aria-labelledby="scanner-title">
+  <div class="dialog-body">
+    <h2 id="scanner-title">Scanner le QR Code du colis</h2>
+    <video playsinline muted></video>
+    <p class="hint" id="scanner-msg" role="status">Cadrez le QR Code collé sur le colis.</p>
+  </div>
+  <form method="dialog" class="dialog-foot"><button class="secondary">Fermer</button></form>
+</dialog>
+
 <div id="toast"></div>
+<!-- Étiquette du colis : seul élément imprimé (voir @media print). -->
+<div id="print-label" aria-hidden="true"></div>
 <script src="common.js"></script>
 <script src="app.js"></script>
 </body>

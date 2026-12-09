@@ -149,8 +149,12 @@ async function maintain() {
   }
 }
 
+// Pendant l'import d'un bloc, Besu répond parfois « null » : on garde alors la dernière liste lue.
+let lastValidators = [];
 async function getValidators() {
-  return (await besu.rpc("qbft_getValidatorsByBlockNumber", ["latest"])).map((v) => v.toLowerCase());
+  const list = await besu.rpc("qbft_getValidatorsByBlockNumber", ["latest"]);
+  if (Array.isArray(list)) lastValidators = list.map((v) => v.toLowerCase());
+  return lastValidators;
 }
 
 // ───────────── État du réseau, vu de cette machine ─────────────
@@ -252,6 +256,6 @@ async function fetchNote(hash, accept) {
 
 module.exports = {
   fetchNote,
-  clean, isLocal, enode, self, selfForAnnounce, others, all, upsert, forget, farewell, welcome, announce, reannounce, maintain, status, diagnose, tcp,
+  clean, isLocal, enode, self, selfForAnnounce, others, all, upsert, forget, farewell, welcome, announce, reannounce, maintain, status, diagnose, tcp, getValidators,
   pendingVotes: () => besu.rpc("qbft_getPendingVotes").catch(() => ({})),
 };

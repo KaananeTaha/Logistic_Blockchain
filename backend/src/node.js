@@ -21,7 +21,9 @@ async function tick() {
   try {
     await peers.maintain();
     if (await unstick()) return;
-    if (await chain.attach()) await sweep();
+    // Sans attendre : la ronde peut rester bloquée tant que le réseau est en pause, et l'entretien
+    // (reconnexion des pairs, relance du consensus) doit continuer pendant ce temps.
+    if (await chain.attach()) sweep().catch((e) => console.error("[keeper]", e.shortMessage || e.message));
   } catch (e) {
     console.error("[entretien]", e.shortMessage || e.message);
   } finally {
@@ -121,12 +123,11 @@ async function setup(job) {
 
 // ───────────── Créer un réseau ─────────────
 // Cette machine devient le premier validateur ; son utilisateur déploie le contrat et devient Gestionnaire.
-function create({ networkName, nodeName, host, userName, password }) {
+// `wallet` : compte du Gestionnaire, déjà préparé par la route (qui ouvre aussitôt sa session).
+function create({ networkName, nodeName, host, userName, password, wallet }) {
   return setup(async () => {
     if (!networkName?.trim() || !nodeName?.trim() || !host) throw new Error("Nom du réseau, nom de la machine et adresse requis.");
-    // Le compte existe déjà (réseau précédent, ou tentative interrompue) : on le réutilise si le mot de passe est le bon.
-    const existing = auth.list().some((a) => a.name.toLowerCase() === String(userName).trim().toLowerCase());
-    const wallet = existing ? (await auth.unlock(String(userName).trim(), password)).wallet : await auth.create(userName, password);
+    if (!wallet) wallet = await managerAccount(userName, password);
     const me = besu.identity();
     fs.writeFileSync(config.paths.genesis, JSON.stringify(besu.genesis([me.validator]), null, 2));
     // Code d'invitation : à donner (avec l'adresse de cette machine) à ceux qui rejoignent le réseau.
@@ -144,6 +145,13 @@ function create({ networkName, nodeName, host, userName, password }) {
     state.message = "";
     loops(true);
   });
+}
+
+// Le compte existe déjà (réseau précédent, ou tentative interrompue) : on le réutilise si le mot de passe est le bon.
+async function managerAccount(userName, password) {
+  const name = String(userName || "").trim();
+  const existing = auth.list().some((a) => a.name.toLowerCase() === name.toLowerCase());
+  return existing ? (await auth.unlock(name, password)).wallet : auth.create(name, password);
 }
 
 // ───────────── Rejoindre un réseau ─────────────
@@ -210,4 +218,4 @@ async function boot() {
   }
 }
 
-module.exports = { state, boot, create, join, leave, setHost };
+module.exports = { state, boot, create, managerAccount, join, leave, setHost };

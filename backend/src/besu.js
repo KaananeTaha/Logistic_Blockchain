@@ -206,6 +206,9 @@ function writeToml() {
     'rpc-http-host="127.0.0.1"',
     `rpc-http-port=${c.rpcPort}`,
     'rpc-http-api=["ETH","NET","WEB3","QBFT","ADMIN"]',
+    // L'interface relit les événements du contrat depuis le bloc 0. Par défaut Besu refuse au-delà de
+    // 5 000 blocs (« Requested range exceeds maximum RPC range limit »), soit moins de 3 h de chaîne.
+    "rpc-max-logs-range=0",
     'host-allowlist=["*"]',
     'sync-mode="FULL"',
     // Gaz gratuit : une transaction ne coûte rien, même depuis un compte vide.
