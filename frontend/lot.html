@@ -2,18 +2,26 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Historique du lot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121c23">
+  <title>Suivi du lot</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main>
-  <header>
-    <h1 id="title">Historique du lot</h1>
-    <a href="/">← Retour à l'application</a>
-  </header>
-  <div id="content"><p class="muted">Lecture de la blockchain…</p></div>
-</main>
+<body class="public">
+<header class="shell-header">
+  <span class="brand">
+    <svg class="mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 7v10M8.2 9.2l7.6 5.6M15.8 9.2l-7.6 5.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="brand-name">Suivi du lot</span>
+  </span>
+  <p class="net-pill" id="served-by">Copie de la blockchain partagée</p>
+  <a href="/" id="back" class="back" hidden></a>
+</header>
+<div class="shell">
+  <main>
+    <div id="content"><p class="muted" role="status">Lecture de la blockchain…</p></div>
+    <p class="hint live" id="live" role="status"></p>
+  </main>
+</div>
 <div id="toast"></div>
 <script src="common.js"></script>
 <script src="lot.js"></script>

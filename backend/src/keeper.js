@@ -7,7 +7,15 @@ const besu = require("./besu");
 
 const DELIVERED = 5, DISPUTED = 6;
 
+// Une ronde à la fois : pendant une pause du réseau, sa transaction attend un bloc indéfiniment.
+let running = false;
 async function sweep() {
+  if (running) return;
+  running = true;
+  try { await round(); } finally { running = false; }
+}
+
+async function round() {
   const now = Math.floor(Date.now() / 1000);
   for (const id of await chain.contract.getLotIds()) {
     const lot = await chain.readLot(id);

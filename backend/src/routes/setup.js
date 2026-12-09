@@ -4,6 +4,7 @@ const config = require("../config");
 const besu = require("../besu");
 const node = require("../node");
 const chain = require("../chain");
+const auth = require("../auth");
 const { isLocal } = require("../peers");
 
 const localOnly = (req, res, next) =>
@@ -21,9 +22,18 @@ router.get("/state", (req, res) => {
 
 // Les opérations longues (démarrage de Besu, déploiement) continuent en arrière-plan :
 // l'interface suit leur progression en relisant /api/state.
-router.post("/setup/create", localOnly, (req, res) => {
+// Le compte du Gestionnaire est préparé avant de lancer la création : un mot de passe refusé s'affiche
+// tout de suite, et sa session est ouverte, pour qu'il arrive connecté une fois le réseau prêt.
+router.post("/setup/create", localOnly, async (req, res) => {
   if (node.state.phase !== "setup") return res.status(409).json({ error: "Cette machine fait déjà partie d'un réseau." });
-  node.create(req.body);
+  let wallet;
+  try {
+    wallet = await node.managerAccount(req.body.userName, req.body.password);
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
+  }
+  auth.open(res, wallet, String(req.body.userName).trim());
+  node.create({ ...req.body, wallet });
   res.json({ started: true });
 });
 
@@ -33,7 +43,8 @@ router.post("/setup/join", localOnly, (req, res) => {
   res.json({ started: true });
 });
 
-router.post("/setup/leave", localOnly, async (req, res) => {
+// Quitter efface le nœud : réservé à un utilisateur connecté, s'il existe des comptes sur cette machine.
+router.post("/setup/leave", localOnly, (req, res, next) => require("./network").operator(req, res, next), async (req, res) => {
   await node.leave();
   res.json({ left: true });
 });

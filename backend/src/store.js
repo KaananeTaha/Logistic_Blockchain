@@ -6,7 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const { ethers } = require("ethers");
-const { paths, HOME } = require("./config");
+const { paths, HOME, writeAtomic } = require("./config");
 
 let FILE;
 
@@ -14,14 +14,16 @@ function init(chainId, contractAddress) {
   FILE = path.join(paths.offchain, `${chainId}-${contractAddress.toLowerCase()}.json`);
 }
 
+// Seul un fichier absent veut dire « vide » : toute autre erreur (fichier verrouillé, abîmé) est
+// remontée, sinon la sauvegarde suivante écraserait toutes les données privées.
 function load() {
   try { return { lots: {}, notes: {}, ...JSON.parse(fs.readFileSync(FILE, "utf8")) }; }
-  catch { return { lots: {}, notes: {} }; }
+  catch (e) { if (e.code === "ENOENT") return { lots: {}, notes: {} }; throw e; }
 }
 
 function save(db) {
   fs.mkdirSync(paths.offchain, { recursive: true });
-  fs.writeFileSync(FILE, JSON.stringify(db, null, 2));
+  writeAtomic(FILE, JSON.stringify(db, null, 2));
 }
 
 // JSON à clés triées : le même objet donne toujours le même hash.
@@ -54,4 +56,19 @@ module.exports = {
     return h;
   },
   getNote: (h) => load().notes[h],
+  // Litige pris en compte par le Gestionnaire de cette machine (note locale, non inscrite on-chain :
+  // le contrat n'a pas de fonction de résolution).
+  saveAck(lotId, ack) {
+    const db = load();
+    db.acks = { ...(db.acks || {}), [lotId]: ack };
+    save(db);
+  },
+  getAck: (lotId) => load().acks?.[lotId],
+  // Notifications : dernier bloc vu par chaque compte de cette machine.
+  setSeen(address, block) {
+    const db = load();
+    db.seen = { ...(db.seen || {}), [address]: block };
+    save(db);
+  },
+  getSeen: (address) => load().seen?.[address],
 };

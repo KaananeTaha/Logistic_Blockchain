@@ -10,6 +10,9 @@ const chain = require("./chain");
 
 const app = express();
 app.use(express.json());
+// Identifiant d'action joint par l'interface : permet d'annoncer une transaction inscrite tard
+// (réseau en pause) même si la page a été rechargée entre-temps.
+app.use((req, res, next) => chain.context.run({ action: /^[\w-]{8,64}$/.test(req.get("x-action-id") || "") ? req.get("x-action-id") : null }, next));
 
 // Les routes qui lisent ou écrivent le contrat attendent que ce nœud ait rattrapé le réseau.
 const synced = (req, res, next) => chain.ready ? next()
@@ -22,6 +25,7 @@ app.use("/api/network", require("./routes/network"));             // nœuds, pai
 app.use("/api/auth", started, require("./routes/auth"));          // comptes utilisateurs et sessions
 app.use("/api/lots", synced, require("./routes/lots"));           // Fct1, Fct2, Fct5, Fct6
 app.use("/api/iot", synced, require("./routes/iot"));             // Fct3
+app.use("/api/notifications", synced, require("./routes/notifications")); // événements récents utiles au rôle connecté
 app.use("/api", synced, require("./routes/admin"));               // explorateur, alertes, annuaire, rôles (Fct7, Fct8)
 app.use(express.static(path.join(__dirname, "..", "..", "frontend")));
 
@@ -29,6 +33,7 @@ const server = app.listen(config.PORT, "0.0.0.0", () => {
   const url = `http://localhost:${config.PORT}`;
   console.log(`Application : ${url}   (données : ${config.HOME})`);
   node.boot();
+  require("./netlog").start(() => node.state.phase === "ready");
   if (!process.env.NO_OPEN) {
     const [cmd, args] = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]]
       : [process.platform === "darwin" ? "open" : "xdg-open", [url]];
