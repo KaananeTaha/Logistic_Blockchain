@@ -2,9 +2,9 @@ const router = require("express").Router();
 const chain = require("../chain");
 const { requireUser } = require("../auth");
 
-const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(400).json({ error: chain.reason(e), steps: e.steps }));
+const { wrap } = chain;
 
-// Chaîne, consensus et validateurs (affichés dans l'en-tête et l'onglet Blockchain).
+// Chaîne, consensus et validateurs (page Registre et coulisses).
 router.get("/network", wrap(async (req, res) => res.json(await chain.networkInfo())));
 
 // Explorateur : derniers blocs et transactions décodées, avec la clé publique de chaque signataire.

@@ -8,10 +8,10 @@ cache/
 .vscode/
 # Notes de travail locales (résumés de changements), jamais commitées
 changes/
-# Tout ce que l application ecrit sur cette machine : noeud, cles, comptes chiffres, blockchain
+# Contexte de l'outil de design (impeccable), gardé en local
+DESIGN.md
+PRODUCT.md
+# Tout ce que l'application écrit sur cette machine : nœud, clés, comptes chiffrés, blockchain
 app-data/
-# Restes de l ancien outillage (cles privees des anciens validateurs) : a supprimer, ne jamais commiter
-network/generated/
-network/data/
-backend/data/
-deployment.json
+# Guide de préparation à la présentation (usage interne)
+GUIDE-PRESENTATION.md

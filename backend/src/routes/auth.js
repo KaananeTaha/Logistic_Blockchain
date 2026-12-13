@@ -6,7 +6,7 @@ const auth = require("../auth");
 const { requireUser } = auth;
 const chain = require("../chain");
 
-const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(400).json({ error: chain.reason(e), steps: e.steps }));
+const { wrap } = chain;
 
 router.get("/me", wrap(async (req, res) => {
   const s = auth.current(req);

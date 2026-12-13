@@ -963,7 +963,7 @@ details.card.flush[open] > summary.padded { margin: 0; border-bottom: 1px solid 
   .lot-head > .page-actions { width: 100%; flex-direction: column-reverse; align-items: stretch; }
 }
 
-/* ───────── Phase 3 : la blockchain au travail ─────────
+/* ───────── Coulisses : la blockchain au travail ─────────
    Coulisses : panneau à l'encre de la coque, à droite (vue blockchain) ou en tiroir (vue métier).
    Registre : battement de la chaîne, inscriptions, un bloc et ses liens, simulation de falsification.
    Réseau : carte des machines, jauge du quorum, journal du réseau. */
@@ -1038,7 +1038,7 @@ details.raw pre { margin: 0; padding: 8px; max-height: 220px; overflow: auto; ba
 .rail-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; padding: 0 14px; font-size: .8125rem; font-weight: 500; }
 .rail-btn[aria-expanded="true"] { background: var(--shell-2); box-shadow: inset 0 -2px 0 var(--shell-accent); }
 @media (max-width: 1279px) { .rail-btn-label { display: none; } .rail-btn { width: var(--header-h); padding: 0; } }
-/* Résultat d'une action : le lien vers les coulisses remplace l'ancienne liste repliée. */
+/* Résultat d'une action : un lien ouvre les coulisses. */
 .outcome-more { margin: 12px 0 0; font-size: .8125rem; }
 .outcome-more button.link { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
 .mini-pipe { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 12px 0 0; padding: 0; font-size: .8125rem; color: var(--text-2); }
@@ -1319,6 +1319,70 @@ dialog ul { padding-left: 20px; margin: 0 0 8px; }
 .glossary-item.hit { animation: gloss-hit 2s var(--ease) .3s backwards; }
 @keyframes gloss-hit { from { background: var(--accent-tint); box-shadow: -12px 0 0 var(--accent-tint), 12px 0 0 var(--accent-tint); } }
 @media (prefers-reduced-motion: reduce) { .glossary-item.hit { animation: none; background: none; } }
+.nav-list .nav-foot + .nav-foot { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ───────── Tutoriel : la page de choix et le guide en bas d'écran ───────── */
+.tour-entry { flex-direction: column; align-items: flex-end; }
+.tour-entry .hint { max-width: 36ch; text-align: right; }
+.tour-plan-head { margin: 24px 0 8px; }
+.tour-plan { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 4px; max-width: 62ch; }
+.tour-plan li::marker { color: var(--text-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 671px) { .tour-entry { align-items: stretch; } .tour-entry .hint { text-align: left; } }
+
+/* Le guide : encre de la coque, comme les coulisses ; au-dessus du tiroir (26), sous l'en-tête (30). */
+.coach {
+  --text: var(--shell-text); --text-2: var(--shell-muted); --hover: var(--shell-2); --line: var(--shell-line); --line-strong: var(--shell-muted);
+  --accent: var(--shell-accent); --accent-text: var(--shell-accent); --accent-hover: oklch(0.88 0.08 222); --accent-active: oklch(0.76 0.1 222);
+  --on-accent: var(--shell); --layer: var(--shell); --layer-2: var(--shell-2);
+  --disabled-bg: var(--shell-2); --disabled-text: var(--shell-muted);
+  color-scheme: dark;
+  position: fixed; z-index: 28; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom));
+  width: min(400px, calc(100vw - var(--nav-w) - 48px)); max-height: calc(100dvh - var(--header-h) - 48px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--shell); color: var(--text); border: 1px solid var(--shell-line); border-radius: 4px; box-shadow: var(--shadow);
+  scrollbar-color: var(--shell-3) transparent;
+}
+body:not([data-view="app"]) .coach, body.public .coach { width: min(400px, calc(100vw - 48px)); }
+/* Les coulisses occupent la droite : le guide passe à côté. */
+body.rail-docked .coach { right: calc(var(--rail-w) + 24px); width: min(400px, calc(100vw - var(--nav-w) - var(--rail-w) - 48px)); }
+body.rail-drawer .coach, body.coach-alt .coach { right: auto; left: calc(var(--nav-w) + 24px); }
+body.coach-alt:not([data-view="app"]) .coach { left: 24px; }
+.coach-head { position: sticky; top: 0; display: flex; align-items: center; gap: 8px; height: 48px; padding-left: 16px; background: var(--shell); }
+.coach-head > .icon { width: 20px; height: 20px; color: var(--shell-accent); flex: none; }
+.coach-name { font-weight: 600; }
+.coach-head .badge.role { background: var(--shell-2); box-shadow: none; }
+.coach-count { margin-left: auto; color: var(--text-2); font-size: .8125rem; white-space: nowrap; }
+.coach-fold { flex: none; }
+.coach-fold .icon { transform: rotate(180deg); transition: transform .11s var(--ease); }
+.coach-fold[aria-expanded="true"] .icon { transform: none; }
+.coach-body { padding: 0 16px 12px; border-top: 1px solid var(--shell-line); }
+.coach-progress { display: flex; gap: 2px; list-style: none; margin: 0 -16px 16px; padding: 0; }
+.coach-progress li { flex: 1; height: 3px; background: var(--shell-3); }
+.coach-progress li.done { background: var(--shell-muted); }
+.coach-progress li.now { background: var(--shell-accent); }
+.coach-body:not(:has(.coach-progress)) { padding-top: 16px; }
+#coach-title { margin: 0 0 6px; font-size: 1rem; }
+#coach-title:focus { outline: none; } /* focus posé par le script pour les lecteurs d'écran, pas un contrôle */
+.coach-text { margin: 0; color: var(--text); line-height: 1.55; }
+.coach-text b { color: var(--text); }
+.coach-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.coach-acts .ghost { padding-left: 8px; }
+.coach-status { margin: 12px 0 0; font-size: .8125rem; color: var(--text-2); }
+.coach-wait { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: .8125rem; color: var(--text-2); }
+.coach-wait .icon { width: 16px; height: 16px; margin-top: 2px; flex: none; color: var(--shell-accent); }
+.coach-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--shell-line); }
+.coach-foot > .ghost { margin-left: -8px; color: var(--text-2); }
+.coach-foot > .ghost:hover { color: var(--text); }
+.coach-nav { display: flex; gap: 8px; }
+/* L'élément dont parle l'étape : un anneau et le halo de l'étape en cours, rien n'est assombri. */
+.coach-target { outline: 2px solid var(--accent); outline-offset: 4px; box-shadow: 0 0 0 8px color-mix(in oklch, var(--accent) 22%, transparent); scroll-margin-top: calc(var(--header-h) + 24px); }
+.shell-header .coach-target, .sidenav .coach-target, .coulisses.coach-target { outline-color: var(--shell-accent); outline-offset: -2px; box-shadow: none; }
+body.has-coach main { padding-bottom: calc(48px + 280px + env(safe-area-inset-bottom)); }
+body.has-coach.coach-folded main { padding-bottom: calc(48px + 72px + env(safe-area-inset-bottom)); }
+/* Téléphone : une feuille pleine largeur en bas, repliable en une barre. */
+@media (max-width: 671px) {
+  .coach, body:not([data-view="app"]) .coach, body.public .coach, body.rail-docked .coach, body.rail-drawer .coach, body.coach-alt .coach { left: 0; right: 0; bottom: 0; width: auto; max-height: 55dvh; border-width: 1px 0 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
+  body.has-coach main { padding-bottom: calc(40px + 55dvh); }
+}
 
 /* ───────── Étiquette imprimée ───────── */
 #print-label { display: none; }

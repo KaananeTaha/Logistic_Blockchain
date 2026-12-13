@@ -265,7 +265,7 @@ async function start(peers, say = () => {}) {
   proc.stdout.on("data", onData);
   proc.stderr.on("data", onData);
   proc.on("error", (e) => { exited = e.message; });
-  proc.on("exit", (code) => { exited = `code ${code}`; if (child === proc) child = null; });
+  proc.on("exit", (code) => { exited = `code ${code}`; log.end(); if (child === proc) child = null; });
 
   for (let i = 0; i < 120; i++) { // la JVM met quelques secondes à démarrer
     if (exited) throw new Error(`Besu s'est arrêté au démarrage (${exited}) :\n${tail.slice(-6).join("\n")}`);
@@ -302,6 +302,6 @@ async function stopAndWait() {
 const rpcUrl = () => `http://127.0.0.1:${config.get().rpcPort}`;
 
 module.exports = {
-  CHAIN_ID, qbftExtraData, genesis, identity, locate, install, pickPort, localIps,
-  start, stop, stopAndWait, round: () => round, rpc, rpcUrl, logTail: (n = 40) => tail.slice(-n), running: () => Boolean(child),
+  CHAIN_ID, qbftExtraData, genesis, identity, locate, pickPort, localIps,
+  start, stop, stopAndWait, round: () => round, rpc, rpcUrl, logTail: (n = 40) => tail.slice(-n),
 };

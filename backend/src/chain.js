@@ -33,22 +33,9 @@ function connect() {
   proofs.clear();
 }
 
-// Tous les événements du contrat correspondant au filtre, depuis le bloc 0. Un nœud lancé avec l'ancien
-// réglage de Besu refuse les plages de plus de 5 000 blocs : on relit alors la chaîne par tranches.
-const LOGS_RANGE = 5000;
-async function events(filter, fromBlock = 0, toBlock = "latest") {
-  try {
-    return await chain.contract.queryFilter(filter, fromBlock, toBlock);
-  } catch (e) {
-    if (!/range limit/i.test(reason(e))) throw e;
-    const last = toBlock === "latest" ? await chain.provider.getBlockNumber() : toBlock;
-    const all = [];
-    for (let from = fromBlock; from <= last; from += LOGS_RANGE) {
-      all.push(...await chain.contract.queryFilter(filter, from, Math.min(from + LOGS_RANGE - 1, last)));
-    }
-    return all;
-  }
-}
+// Tous les événements du contrat correspondant au filtre, depuis le bloc 0 (Besu est configuré sans
+// limite de plage : rpc-max-logs-range=0, voir besu.js).
+const events = (filter, fromBlock = 0, toBlock = "latest") => chain.contract.queryFilter(filter, fromBlock, toBlock);
 
 // Blocs qui contiennent une transaction du contrat. Chaque fonction du contrat émet un événement (le
 // déploiement aussi) : l'explorateur remonte ainsi toute l'histoire sans parcourir les milliers de blocs
@@ -270,6 +257,9 @@ function reason(e) {
   return e.reason || e.info?.error?.message || e.error?.message || e.shortMessage || e.message;
 }
 
+// Route asynchrone : toute erreur devient une réponse 400 lisible, avec les coulisses s'il y en a.
+const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(400).json({ error: reason(e), steps: e.steps }));
+
 // Convertit les résultats ethers (bigint, Result) en JSON simple.
 function plain(v) {
   if (typeof v === "bigint") return Number(v);
@@ -295,7 +285,7 @@ async function blockInfo(n) {
         const p = contract.interface.parseTransaction({ data: tx.data, value: tx.value });
         if (p) {
           call = `${p.name}(${p.fragment.inputs.map((x, i) => `${x.name}: ${fmtValue(p.args[i])}`).join(", ")})`;
-          // Arguments nommés : l'interface en fait une phrase en mode Opérateur.
+          // Arguments nommés : l'interface en fait une phrase en Vue métier.
           method = p.name;
           args = plain(Object.fromEntries(p.fragment.inputs.map((x, i) => [x.name, p.args[i]])));
         }
@@ -429,6 +419,6 @@ const linkCheck = () => ({ checked: links.upTo, broken: links.broken.slice(0, 20
 
 module.exports = Object.assign(chain, {
   STATUS, ROLE_IDS, ROLE_LABELS, context, actions,
-  connect, attach, events, deploy, members, describe, who, networkInfo, send, step, reason, plain, readLot, explore, exploreTx,
+  connect, attach, events, deploy, members, describe, networkInfo, send, step, wrap, plain, readLot, explore, exploreTx,
   beat, blockDetail, blockProof, verifyLinks, linkCheck,
 });

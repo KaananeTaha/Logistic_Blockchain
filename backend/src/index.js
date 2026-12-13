@@ -16,9 +16,8 @@ app.use((req, res, next) => chain.context.run({ action: /^[\w-]{8,64}$/.test(req
 
 // Les routes qui lisent ou écrivent le contrat attendent que ce nœud ait rattrapé le réseau.
 const synced = (req, res, next) => chain.ready ? next()
-  : res.status(503).json({ error: "Ce nœud n'est pas encore synchronisé avec le réseau (voir l'onglet Réseau)." });
-const started = (req, res, next) => node.state.phase === "ready" ? next()
-  : res.status(503).json({ error: "Le nœud de cette machine n'est pas démarré." });
+  : res.status(503).json({ error: "Ce nœud n'est pas encore synchronisé avec le réseau (voir la page Réseau)." });
+const { started } = node;
 
 app.use("/api", require("./routes/setup"));                       // état, création / adhésion au réseau
 app.use("/api/network", require("./routes/network"));             // nœuds, pairs, validateurs, diagnostic

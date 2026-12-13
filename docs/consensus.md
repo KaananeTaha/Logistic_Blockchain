@@ -1,7 +1,5 @@
 # Choix du mécanisme de consensus : QBFT
 
-*Décision du debrief : « choisir un mécanisme et préparer un argumentaire pour le défendre (pourquoi ce choix, avantages, limites, alternatives écartées) ».*
-
 ## 1. Le problème à résoudre
 
 Sans autorité centrale, il faut une règle pour décider **quel bloc est ajouté ensuite** et garantir que tous les nœuds gardent **la même chaîne**, même si certains tombent en panne ou trichent. Cette règle est le mécanisme de consensus.
@@ -11,7 +9,7 @@ Notre contexte fixe les critères :
 | Critère | Notre situation |
 |---|---|
 | Qui participe ? | Des acteurs **connus** (fournisseurs, transporteurs, gestionnaire) : réseau privé, permissionné. |
-| Combien de nœuds ? | 4 validateurs (un par membre du groupe) pour la démonstration. |
+| Combien de nœuds ? | 4 validateurs dans le réseau de démonstration. |
 | Finalité | Indispensable : une livraison signée transfère la responsabilité, elle ne doit jamais pouvoir être annulée. |
 | Coût | Projet open-source, sans cryptomonnaie ni matériel de minage. |
 | Délai | Quelques secondes par opération, adapté au flux logistique. |
@@ -37,13 +35,13 @@ Ce qu'en dit la documentation Besu : *« QBFT is the recommended enterprise-grad
 - **Adapté à un consortium** : les validateurs sont identifiés, ce qui correspond à des entreprises partenaires.
 - **Gratuit et compatible Ethereum** : même contrat Solidity, mêmes outils (Hardhat, ethers.js).
 
-## 4. Limites (à assumer devant le client)
+## 4. Limites
 
 - **Il faut au moins 4 validateurs** pour tolérer une faute : *« To be Byzantine fault tolerant, QBFT and IBFT 2.0 require a minimum of four validators. »* Avec 4, une seule faute est tolérée.
-- **La chaîne s'arrête si plus d'1/3 des validateurs manquent.** *« If more than 1/3 of validators stop participating, the network stops creating new blocks and stalls. »* Avec 2 laptops éteints sur 4, plus aucun bloc n'est produit, mais aucun bloc invalide n'est accepté non plus : QBFT préfère s'arrêter plutôt que risquer une incohérence. La reprise peut être lente ; le plus rapide est de redémarrer tous les validateurs.
+- **La chaîne s'arrête si plus d'1/3 des validateurs manquent.** *« If more than 1/3 of validators stop participating, the network stops creating new blocks and stalls. »* Avec 2 machines éteintes sur 4, plus aucun bloc n'est produit, mais aucun bloc invalide n'est accepté non plus : QBFT préfère s'arrêter plutôt que risquer une incohérence. La reprise peut être lente ; le plus rapide est de redémarrer tous les validateurs.
 - **Le coût augmente avec le nombre de validateurs** : *« the time to add new blocks increases as the number of validators increases. »* Chaque validateur échange des messages avec tous les autres. On garde donc peu de validateurs et on ajoute des nœuds non validateurs pour la lecture (ils ne ralentissent pas le consensus).
 - **La confiance repose sur l'identité des validateurs.** Si 2 validateurs sur 4 collaboraient pour tricher, la garantie tomberait. En production, chaque validateur doit appartenir à une organisation différente.
-- **Dans notre démo, les 4 validateurs appartiennent à la même équipe** : la décentralisation est démontrée techniquement, pas organisationnellement.
+- **Dans le réseau de démonstration, les 4 validateurs sont tenus par la même équipe** : la décentralisation est technique, pas organisationnelle.
 
 ## 5. Alternatives écartées
 
@@ -56,13 +54,13 @@ Ce qu'en dit la documentation Besu : *« QBFT is the recommended enterprise-grad
 | **Raft** (ex-GoQuorum, ordonnanceur Hyperledger Fabric) | Un leader élu ordonne les transactions | Ne tolère que les pannes, pas les comportements malveillants : un leader malhonnête n'est pas détecté. Or l'enjeu du projet est justement la méfiance entre partenaires. |
 | **Base de données centralisée** | Pas de consensus : le serveur décide | Celui qui héberge la base peut réécrire l'historique sans être détecté : c'est le problème que le projet doit résoudre. |
 
-## 6. Questions probables du client et réponses
+## 6. Questions fréquentes
 
 **« Pourquoi pas la blockchain Ethereum publique ? »**
 Données commerciales visibles par tous, coût par transaction, finalité de plusieurs minutes. Nos partenaires sont connus : un réseau permissionné suffit et coûte moins cher.
 
-**« Que se passe-t-il si un laptop s'éteint pendant la démo ? »**
-Rien de visible : 3 validateurs sur 4 suffisent. Nous le montrerons en direct. Avec 2 laptops éteints, la chaîne se met en pause, puis reprend quand ils reviennent.
+**« Que se passe-t-il si une machine s'éteint ? »**
+Rien de visible : 3 validateurs sur 4 suffisent. Avec 2 machines éteintes, la chaîne se met en pause, puis reprend quand ils reviennent.
 
 **« Pourquoi 4 nœuds et pas 3 ? »**
 Avec 3 validateurs, le quorum est de 2 : un seul validateur malhonnête peut tout bloquer. 4 est le minimum pour tolérer une faute byzantine (formule N ≥ 3f + 1).

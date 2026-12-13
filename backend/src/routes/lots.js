@@ -2,14 +2,11 @@ const router = require("express").Router();
 const QRCode = require("qrcode");
 const { ethers } = require("ethers");
 const chain = require("../chain");
-const { send, step, reason, plain, readLot, describe, STATUS } = chain;
+const { send, step, wrap, plain, readLot, describe, STATUS } = chain;
 const store = require("../store");
 const { requireUser, current } = require("../auth");
 const peers = require("../peers");
 const config = require("../config");
-
-const wrap = (fn) => (req, res) =>
-  fn(req, res).catch((e) => res.status(400).json({ error: reason(e), steps: e.steps }));
 
 // Compte qui signe : toujours celui de l'utilisateur connecté. S'il n'a pas le bon rôle, c'est le
 // contrat qui refuse (et non l'interface).
@@ -20,7 +17,7 @@ const reply = (res, r, extra = {}) =>
 
 // Adresse encodée dans les QR Codes. Par défaut, celle par laquelle le navigateur joint cette
 // machine : souvent localhost ou une adresse du réseau local, qu'un téléphone du public ne peut pas
-// ouvrir. D'où le réglage « adresse publique » (onglet Réseau) et la portée renvoyée ici.
+// ouvrir. D'où le réglage « adresse publique » (page Réseau) et la portée renvoyée ici.
 function scopeOf(url) {
   let h;
   try { h = new URL(url).hostname.replace(/^\[|\]$/g, ""); } catch { return "local"; }

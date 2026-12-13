@@ -62,6 +62,10 @@
           <p class="page-desc">Cette machine ne fait encore partie d'aucun réseau. Elle va devenir un <span class="term">nœud<button type="button" class="term-q" data-term="noeud" aria-label="Qu'est-ce que « Machine (nœud) » ?" aria-expanded="false"></button></span> : une copie complète de la <span class="term">blockchain<button type="button" class="term-q" data-term="blockchain" aria-label="Qu'est-ce que « Blockchain » ?" aria-expanded="false"></button></span>, tenue à jour avec les autres machines.</p>
           <p class="hint" id="setup-tools"></p>
         </div>
+        <div class="page-actions tour-entry">
+          <button type="button" class="secondary" id="btn-tour" aria-describedby="tour-entry-hint"></button>
+          <p class="hint" id="tour-entry-hint">Jouez un rôle sur un réseau fictif, en 5 minutes, avant de créer le vôtre.</p>
+        </div>
       </header>
       <div id="setup-error" role="alert"></div>
       <div class="grid" id="setup-forms">
@@ -493,6 +497,26 @@
         <div id="glossary"></div>
       </section>
 
+      <!-- Tutoriel : un rôle joué de bout en bout sur un réseau fictif (tutorial.js) -->
+      <section data-panel="tutorial" id="panel-tutorial" aria-labelledby="h-tutorial" hidden>
+        <header class="page-head">
+          <div>
+            <h1 class="page-title" id="h-tutorial">Tutoriel</h1>
+            <p class="page-desc">Jouez un rôle de bout en bout. Vous signez de vraies actions dans l'application ; les trois autres rôles sont joués pour vous. Le réseau est fictif et tient dans ce navigateur : rien n'est inscrit sur la blockchain de cette machine.</p>
+          </div>
+        </header>
+        <form class="card narrow" id="tour-form">
+          <fieldset>
+            <legend>Votre rôle</legend>
+            <div class="tiles roles" id="tour-roles"></div>
+          </fieldset>
+          <h2 class="tour-plan-head" id="h-tour-plan">Au programme</h2>
+          <ol class="tour-plan" id="tour-plan" aria-labelledby="h-tour-plan"></ol>
+          <p class="hint">Environ 5 minutes. Le tutoriel se quitte à tout moment, et vous retrouvez l'application telle que vous l'avez laissée.</p>
+          <div class="actions"><button type="submit" id="tour-go">Commencer</button></div>
+        </form>
+      </section>
+
       <section data-panel="chain" id="panel-chain" aria-labelledby="h-chain" hidden>
         <header class="page-head">
           <div>
@@ -572,6 +596,7 @@
 <!-- Étiquette du colis : seul élément imprimé (voir @media print). -->
 <div id="print-label" aria-hidden="true"></div>
 <script src="common.js"></script>
+<script src="tutorial.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

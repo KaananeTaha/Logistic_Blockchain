@@ -1,6 +1,6 @@
 {
   "name": "logistic-blockchain",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Blockchain décentralisée pour la traçabilité d'une chaîne logistique (PRJINFO-18)",
   "engines": {

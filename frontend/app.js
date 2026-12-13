@@ -84,6 +84,7 @@ const ROUTES = {
   reseau: { label: "Réseau", icon: "network" },
   registre: { label: "Registre", icon: "ledger", needs: "synced" },
   glossaire: { label: "Glossaire", icon: "book", foot: true },
+  tutoriel: { label: "Tutoriel", icon: "education", foot: true },
   compte: { needs: "user", hidden: true },
 };
 const baseOf = (r) => r.split("/")[0];
@@ -102,7 +103,7 @@ function panelOf(r) {
   if (blockRoute(r) !== null) return "chain";
   if (r === "accueil") return !user ? "login" : user.role && state.synced ? user.role : "account";
   if (baseOf(r) === "glossaire") return "glossary";
-  return { lots: "lots", alertes: "alerts", reseau: "network", registre: "chain", compte: "account" }[r];
+  return { lots: "lots", alertes: "alerts", reseau: "network", registre: "chain", compte: "account", tutoriel: "tutorial" }[r];
 }
 const readRoute = () => decodeURIComponent(location.hash.slice(1)) || "accueil";
 let route = readRoute();
@@ -151,6 +152,7 @@ function show() {
   const tab = tabOf();
   document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== tab; });
   if (tab === "glossary") showGlossary();
+  if (tab === "tutorial") Tuto.page();
   if (tab !== "lot" && document.title !== "Traçabilité logistique") document.title = "Traçabilité logistique";
   renderAccountMenu();
 }
@@ -851,7 +853,7 @@ const same = (a, b) => String(a || "").toLowerCase() === String(b || "").toLower
 const mineAsRecipient = (l) => same(l.recipient, user?.address);
 const ownAsSupplier = (l) => same(l.supplier, user?.address);
 const lotHref = (l) => `#lots/${l.id}`;
-// Échéance d'un lot en cours, avec l'écart à maintenant ; un lot clôturé n'a plus d'échéance (F43).
+// Échéance d'un lot en cours, avec l'écart à maintenant ; un lot clôturé n'a plus d'échéance.
 const dueCell = (l) => (l.status >= 5 ? `<span class="muted">${l.status === 5 ? "Livré" : "Clôturé en litige"}</span>`
   : `<span class="num">${fmtTime(l.deadline)}</span><div class="${isOverdue(l) ? "warn-text" : "muted"}">${isOverdue(l) ? `dépassée ${relTime(l.deadline).replace("il y a", "depuis")}` : relTime(l.deadline)}</div>`);
 // Les plus urgents d'abord : anomalie, puis échéance la plus proche.
@@ -1179,7 +1181,7 @@ $("status-form").onsubmit = async (ev) => {
   }, { lot: l.id, slot: $("lot-outcome"), describe: () => `Étape « ${label} » enregistrée pour ${lotTitle(l)}.` });
 };
 
-// Mesure saisie : placée tout de suite contre la plage en vigueur, avant de signer (F14).
+// Mesure saisie : placée tout de suite contre la plage en vigueur, avant de signer.
 function readTemp() {
   const l = curLot(), v = $("iot-temp").value, out = $("iot-temp-read");
   if (!l || v === "" || Number.isNaN(+v)) { patch(out, ""); out.className = "hint temp-read"; return; }
