@@ -11,7 +11,7 @@ const { localOnly } = require("./setup");
 const auth = require("../auth");
 const { publicBase } = require("./lots");
 
-const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(400).json({ error: e.shortMessage || e.message }));
+const { wrap } = chain;
 
 // ───────────── Entre applications : protégé par le code d'invitation ─────────────
 function member(req, res, next) {
@@ -44,8 +44,7 @@ router.post("/probe", member, wrap(async (req, res) => {
 }));
 
 // ───────────── Écran « Réseau » ─────────────
-const started = (req, res, next) => node.state.phase === "ready" ? next()
-  : res.status(503).json({ error: "Le nœud de cette machine n'est pas démarré." });
+const { started } = node;
 
 router.get("/status", started, wrap(async (req, res) => {
   const c = config.get();
@@ -123,9 +122,7 @@ router.post("/host", localOnly, operator, wrap(async (req, res) => {
 
 // Retrouver le réseau quand toutes les adresses connues ont changé : on se ré-annonce à une adresse donnée.
 router.post("/reconnect", localOnly, operator, wrap(async (req, res) => {
-  let base = String(req.body.address || "").trim();
-  if (!/^https?:\/\//.test(base)) base = `http://${base}`;
-  if (!new URL(base).port) base += ":3000";
+  const base = peers.appBase(req.body.address);
   const r = await peers.announce(base, config.get().joinCode, peers.selfForAnnounce());
   peers.upsert(r.contact);
   r.peers.forEach(peers.upsert);

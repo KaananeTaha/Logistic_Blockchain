@@ -159,9 +159,7 @@ async function managerAccount(userName, password) {
 function join({ address, code, nodeName }) {
   return setup(async () => {
     if (!address?.trim() || !code?.trim() || !nodeName?.trim()) throw new Error("Adresse, code d'invitation et nom de la machine requis.");
-    let base = address.trim().replace(/\/+$/, "");
-    if (!/^https?:\/\//.test(base)) base = `http://${base}`;
-    if (!new URL(base).port) base += ":3000";
+    const base = peers.appBase(address);
     code = code.trim().toUpperCase();
 
     const me = besu.identity();
@@ -218,4 +216,8 @@ async function boot() {
   }
 }
 
-module.exports = { state, boot, create, managerAccount, join, leave, setHost };
+// Les routes qui parlent au nœud attendent qu'il soit démarré.
+const started = (req, res, next) => state.phase === "ready" ? next()
+  : res.status(503).json({ error: "Le nœud de cette machine n'est pas démarré." });
+
+module.exports = { state, started, boot, create, managerAccount, join, leave, setHost };

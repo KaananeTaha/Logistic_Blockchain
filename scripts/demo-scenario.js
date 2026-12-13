@@ -112,7 +112,7 @@ async function main() {
   section(`Étape 7 : historique relu sur la blockchain, depuis le nœud du Gestionnaire (${manager.api})`);
   const t = await manager.call("GET", `/api/lots/${lot.lotId}`);
   for (const h of t.history) {
-    console.log(`   ${new Date(h.timestamp * 1000).toLocaleTimeString()}  ${h.statusLabel.padEnd(15)} ${(h.actorName || "").padEnd(30)} ${h.note || ""}`);
+    console.log(`   ${new Date(h.timestamp * 1000).toLocaleTimeString("fr-FR")}  ${h.statusLabel.padEnd(15)} ${(h.actorName || "").padEnd(30)} ${h.note || ""}`);
   }
   console.log(`   Alertes : ${t.anomalies.map((a) => a.reason).join(", ") || "aucune"}`);
   console.log(`   Données privées sur ce nœud : ${t.integrity === "missing" ? "absentes (elles restent chez le Fournisseur ; seul leur hash est répliqué)" : t.integrity}`);

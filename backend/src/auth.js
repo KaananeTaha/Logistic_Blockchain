@@ -19,7 +19,10 @@ function list() {
 }
 
 async function create(name, password) {
-  if (!name?.trim() || String(password || "").length < 4) throw new Error("Nom et mot de passe (4 caractères minimum) requis.");
+  // Mêmes règles que le formulaire (8 caractères) et que le contrat (nom de 64 caractères au plus) :
+  // vérifiées avant d'écrire le fichier du compte.
+  if (!name?.trim() || name.trim().length > 64) throw new Error("Le nom doit compter entre 1 et 64 caractères.");
+  if (String(password || "").length < 8) throw new Error("Mot de passe trop court : 8 caractères minimum.");
   const wallet = ethers.Wallet.createRandom();
   const keystore = await ethers.encryptKeystoreJson({ address: wallet.address, privateKey: wallet.privateKey }, password, SCRYPT);
   fs.mkdirSync(paths.keystore, { recursive: true });
