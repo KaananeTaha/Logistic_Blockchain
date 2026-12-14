@@ -5,14 +5,13 @@
 const API = process.env.API_URL || "http://localhost:3000";
 
 const args = process.argv.slice(2);
-const optStr = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
+const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const lotId = args.find((a) => /^0x[0-9a-f]{64}$/i.test(a));
-const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 ? Number(args[i + 1]) : def; };
-const steps = opt("steps", 10);
-const intervalS = opt("interval", 2);
+const steps = Number(opt("steps") ?? 10);
+const intervalS = Number(opt("interval") ?? 2);
 const breakChain = args.includes("--break");
 
-if (!lotId || !optStr("user") || !optStr("password")) {
+if (!lotId || !opt("user") || !opt("password")) {
   console.error('Usage : npm run iot -- <lotId> --user "<compte Transporteur>" --password <mot de passe> [--break] [--steps 10] [--interval 2]');
   process.exit(1);
 }
@@ -29,7 +28,7 @@ function position(t) { // t entre 0 et 1, interpolation linéaire sur les étape
 async function main() {
   const login = await (await fetch(`${API}/api/auth/login`, {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ account: optStr("user"), password: optStr("password") }),
+    body: JSON.stringify({ account: opt("user"), password: opt("password") }),
   })).json();
   if (login.error) throw new Error(login.error);
 

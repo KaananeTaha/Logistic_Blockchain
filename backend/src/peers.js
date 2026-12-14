@@ -2,9 +2,9 @@
 //
 // Principe : chaque application connaît la liste des nœuds (identifiant, adresse IP, ports) et la
 // partage avec les autres. Pour chaque nœud connu mais non connecté, elle demande à Besu d'ouvrir
-// une connexion TCP directe (admin_addPeer). La découverte automatique (UDP) reste active mais
-// n'est plus indispensable, et il suffit qu'UN des deux nœuds d'une paire accepte les connexions
-// entrantes : un pare-feu sur une machine ne bloque plus le réseau.
+// une connexion TCP directe (admin_addPeer). La découverte automatique (UDP) reste active sans être
+// indispensable, et il suffit qu'UN des deux nœuds d'une paire accepte les connexions entrantes : un
+// pare-feu sur une machine ne bloque pas le réseau.
 const fs = require("fs");
 const net = require("net");
 const dns = require("dns").promises;
@@ -16,9 +16,16 @@ const clean = (ip) => { // adresse vue par le serveur HTTP -> IPv4 simple
   const a = String(ip || "").replace(/^::ffff:/, "");
   return a === "::1" ? "127.0.0.1" : a;
 };
-const isLocal = (req) => ["127.0.0.1"].includes(clean(req.socket.remoteAddress));
+const isLocal = (req) => clean(req.socket.remoteAddress) === "127.0.0.1";
 const enode = (p) => `enode://${p.id}@${p.host}:${p.p2pPort}`;
 const appUrl = (p) => `http://${p.host}:${p.appPort}`;
+// Adresse saisie par une personne (« 192.168.1.12 », « http://pc.local:3001/ ») -> http://hôte:port
+function appBase(address) {
+  let base = String(address || "").trim().replace(/\/+$/, "");
+  if (!/^https?:\/\//.test(base)) base = `http://${base}`;
+  if (!new URL(base).port) base += ":3000";
+  return base;
+}
 
 function self() {
   const c = config.get();
@@ -256,6 +263,6 @@ async function fetchNote(hash, accept) {
 
 module.exports = {
   fetchNote,
-  clean, isLocal, enode, self, selfForAnnounce, others, all, upsert, forget, farewell, welcome, announce, reannounce, maintain, status, diagnose, tcp, getValidators,
+  clean, isLocal, enode, appBase, selfForAnnounce, others, all, upsert, forget, farewell, welcome, announce, reannounce, maintain, status, diagnose, tcp, getValidators,
   pendingVotes: () => besu.rpc("qbft_getPendingVotes").catch(() => ({})),
 };

@@ -6,7 +6,7 @@ const chain = require("../chain");
 const store = require("../store");
 const { requireUser } = require("../auth");
 
-const wrap = (fn) => (req, res) => fn(req, res).catch((e) => res.status(400).json({ error: chain.reason(e) }));
+const { wrap } = chain;
 
 const LIMIT = 30;
 // Par hash, pas par numéro : après un changement de réseau, le bloc n n'est plus le même.
