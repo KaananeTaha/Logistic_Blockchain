@@ -1,0 +1,22 @@
+[
+  {
+    "node": 1,
+    "validator": "0x1F96a00803EaBD549934283dd01364e852696d18",
+    "enodeId": "0f8874eb68a78f9d17bf903979d03145522575ea1162a02ed2504cfb0e2174ff49a12a53ab3bbec8f8e2744b913a91e08fb5f530fa34f090a805fae01ee3c68b"
+  },
+  {
+    "node": 2,
+    "validator": "0x4d5BFC7238A6Df145bA68Ce1eCF23275E1e8bD0C",
+    "enodeId": "7374079335e6f4c25cdf352faca8d2d8b44937557d85cdb75ddba78e66921d31e8bb8cd26f60fca26385cedfef3e994c9beae4f18ee2d569f455f8d3e7d611ff"
+  },
+  {
+    "node": 3,
+    "validator": "0x62bA4dACcEB315b39CBb14f136e4BC5131D71363",
+    "enodeId": "eef868ca8b313c7c98fc92dfc1f4fc0f88829f53d7c2f26f4fb41ca49faa8e91d60f28b9aa1593c87a5e397135078a891ddaf0d75756e31d85d63795bdbc5624"
+  },
+  {
+    "node": 4,
+    "validator": "0xd4Dee3C5a1696F04b88884785362186414b839Bc",
+    "enodeId": "813a06a1ebad386136fda450f538e5d59bec28905975b4ed0d47b2f240ab7292a8ebaa62c881fad2a22c654a0c161d6eb13e54e2e7eddcbd1dbe131371c87cb0"
+  }
+]
