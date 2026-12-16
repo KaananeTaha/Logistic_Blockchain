@@ -1,0 +1,130 @@
+\chapter*{Annexes}
+\phantomsection\addcontentsline{toc}{chapter}{Annexes}
+
+\sectionsn{Annexe A : expression des besoins du client}
+
+Services demandés dans le canevas de spécifications fonctionnelles, avec le budget estimé
+par le client en jours-homme (\cref{tab:besoins}).
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.8cm}YL{3.1cm}>{\centering\arraybackslash}p{0.9cm}@{}}
+\toprule
+\entetetab{Parcours} & \entetetab{Service} & \entetetab{Profil} & \entetetab{j/h} \\
+\midrule
+\textbf{Création et enregistrement de lot} & Saisir les détails du lot & Fournisseur & 2 \\
+ & Générer l'empreinte blockchain (hash) & Fournisseur & 3 \\
+ & Générer le QR Code & Fournisseur & 1 \\
+\addlinespace
+\textbf{Suivi et transport} & Scanner le lot et mettre à jour le statut & Transporteur & 3 \\
+ & Transmettre les données capteurs (IoT) & Transporteur & 4 \\
+\addlinespace
+\textbf{Gestion intelligente} & Exécuter la validation automatique & Smart Contract & 5 \\
+ & Déclencher une alerte d'anomalie & Gestionnaire & 2 \\
+\addlinespace
+\textbf{Consultation et traçabilité} & Scanner pour consulter l'historique & Destinataire, Gestionnaire & 3 \\
+\addlinespace
+\textbf{Réception et livraison} & Valider la réception conforme & Destinataire & 2 \\
+\midrule
+\textbf{Total} & & & \textbf{25} \\
+\bottomrule
+\end{tabularx}
+\caption{Services et budget exprimés par le client}
+\label{tab:besoins}
+\end{table}
+
+\sectionsn{Annexe B : extraits de code}
+
+{\raggedright Mise à jour du statut par le Transporteur (\texttt{contracts/\allowbreak LogisticsTraceability.sol}) :\par}
+
+\begin{code}
+function updateStatus(bytes32 id, Status status, bytes32 noteHash)
+    external onlyRole(Role.Carrier) lotExists(id) notClosed(id)
+{
+    require(status >= Status.PickedUp && status <= Status.InTransit, "Statut interdit");
+    lots[id].status = status;
+    history[id].push(TraceEvent(status, msg.sender, uint64(block.timestamp), noteHash));
+    emit StatusUpdated(id, status, msg.sender);
+    _checkDeadline(id);
+}
+\end{code}
+
+Mesure d'un capteur et règle de la chaîne du froid :
+
+\begin{code}
+function recordSensorData(bytes32 id, int16 temperature, int32 lat, int32 lon)
+    external onlyRole(Role.Carrier) lotExists(id) notClosed(id)
+{
+    Lot storage l = lots[id];
+    emit SensorReading(id, temperature, lat, lon, uint64(block.timestamp));
+    if (!l.coldChainBreach && (temperature < l.minTemp || temperature > l.maxTemp)) {
+        l.coldChainBreach = true;
+        emit AnomalyRaised(id, "Rupture de la chaine du froid", uint64(block.timestamp));
+    }
+    _checkDeadline(id);
+}
+\end{code}
+
+Ronde du keeper (\texttt{backend/src/keeper.js}) :
+
+\begin{code}
+async function round() {
+  const now = Math.floor(Date.now() / 1000);
+  for (const id of await chain.contract.getLotIds()) {
+    const lot = await chain.readLot(id);
+    if (!lot.late && lot.status !== DELIVERED && lot.status !== DISPUTED && now > lot.deadline) {
+      await new Promise((r) => setTimeout(r, Math.random() * 6000));
+      if ((await chain.readLot(id)).late) continue;
+      await chain.send(besu.identity().wallet, "checkDeadline", [id]);
+    }
+  }
+}
+\end{code}
+
+\sectionsn{Annexe C : commandes utiles}
+
+Le \cref{tab:commandes} rassemble les commandes utiles du projet.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{7.4cm}Y@{}}
+\toprule
+\entetetab{Commande} & \entetetab{Effet} \\
+\midrule
+\texttt{npm start} & Lance l'application (interface sur le port 3000) et le nœud de la machine \\
+\texttt{npm run demo -- --manager … --password …} & Joue le scénario complet automatiquement \\
+\texttt{npm run iot -- <id> --user … --password … [--break]} & Simule un capteur sur un lot \\
+\texttt{npm test} & Compile et teste le contrat (22 tests) \\
+\texttt{npm run compile} & Recompile le contrat et met à jour \texttt{backend/contract.json} \\
+\bottomrule
+\end{tabularx}
+\caption{Commandes utiles}
+\label{tab:commandes}
+\end{table}
+
+\sectionsn{Annexe D : glossaire}
+
+Le \cref{tab:glossaire} définit les termes employés dans le rapport.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}Y@{}}
+\toprule
+\entetetab{Terme} & \entetetab{Définition} \\
+\midrule
+\textbf{Bloc} & Paquet de transactions validé ensemble ; chaque bloc contient l'empreinte du précédent. \\
+\textbf{Empreinte (hash)} & Résumé de taille fixe d'une donnée ; la moindre modification la change complètement. \\
+\textbf{Nœud} & Machine qui garde une copie de la chaîne et relaie les blocs. \\
+\textbf{Validateur} & Nœud autorisé à proposer et à voter les blocs. \\
+\textbf{Quorum} & Nombre minimal de validateurs d'accord pour qu'un bloc soit définitif (3 sur 4). \\
+\textbf{Smart Contract} & Programme inscrit sur la chaîne, exécuté à l'identique par chaque nœud. \\
+\textbf{Transaction} & Action signée par un compte, qui modifie l'état du contrat. \\
+\textbf{Signature} & Preuve, produite avec la clé privée, que l'action vient bien de son auteur. \\
+\textbf{Hors chaîne} & Donnée gardée en dehors de la blockchain, sur la machine de son auteur. \\
+\textbf{Keeper} & Tâche de fond qui déclenche les contrôles de délai sans action humaine. \\
+\textbf{Litige} & Refus motivé de la livraison par le destinataire ; le lot est figé. \\
+\bottomrule
+\end{tabularx}
+\caption{Glossaire}
+\label{tab:glossaire}
+\end{table}

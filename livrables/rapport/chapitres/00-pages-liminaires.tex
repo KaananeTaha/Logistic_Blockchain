@@ -1,0 +1,98 @@
+% ---------------------------------------------------------------- Couverture
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\includegraphics[height=2.3cm]{logo-left}\hfill\includegraphics[height=2.1cm]{logo-right}\par
+\vspace{0.6cm}
+{\large UM6P \textperiodcentered{} EMINES School of Industrial Management\par}
+\vfill
+{\LARGE\bfseries Projet Informatique : PRJINFO-18\par}
+\vspace{0.4cm}
+{\Large Rapport de projet\par}
+\vfill
+\rule{\textwidth}{1.2pt}\par
+\vspace{0.6cm}
+{\Huge\bfseries Traçabilité logistique\\[0.3cm] sur blockchain\par}
+\vspace{0.6cm}
+{\large\itshape Un registre partagé, infalsifiable et automatique\\
+pour toute la chaîne logistique\par}
+\vspace{0.4cm}
+\rule{\textwidth}{1.2pt}\par
+\vfill
+{\Large Décembre 2026\par}
+\vfill
+{\large
+\begin{tabular}{@{}>{\centering\arraybackslash}p{0.44\textwidth}>{\centering\arraybackslash}p{0.44\textwidth}@{}}
+\textbf{Réalisé par :} & \textbf{Client :} \\[6pt]
+EL KARDOUDI Nizar & M. TAZI Nabil \\
+MOUTAOUAKIL Ikhlass & \\
+KAANANE Mohamed Taha & \textbf{Encadré par :} \\[2pt]
+MOTTASSAF Saad & Pr. ESSABBAR Driss \\
+\end{tabular}\par}
+\vfill
+{\large Année universitaire 2026-2027\\[2pt] Soutenance du 18 décembre 2026\par}
+\end{titlepage}
+
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------- Remerciements
+\chapter*{Remerciements}
+
+Nous remercions \textbf{M. Nabil Tazi}, notre client, pour le temps qu'il nous a consacré, la
+clarté de son expression de besoin et ses retours lors de nos six réunions, en particulier
+celle du 27 octobre, qui ont fait évoluer la solution (motif obligatoire pour tout changement de règles, retrait de la
+réservation des ressources du périmètre).
+
+Nous remercions \textbf{Pr. Driss Essabbar}, notre encadrant, pour son suivi, ses conseils de
+méthode et ses exigences sur la justification de nos choix techniques.
+
+Nos remerciements vont aussi à l'équipe pédagogique de l'EMINES pour le cadre du Projet
+Informatique, et à toutes les personnes qui ont accepté de tester l'application et de nous
+faire part de leurs remarques.
+
+% ---------------------------------------------------------------- Résumé
+\chapter*{Résumé}
+
+Dans une chaîne logistique, fournisseur, transporteur, gestionnaire et destinataire tiennent
+chacun leurs propres registres. Quand un lot de vaccins arrive hors de sa plage de
+température ou en retard, personne ne peut prouver ce qui s'est passé, et celui qui héberge
+les données peut les réécrire. Ce projet, mené pour M. Nabil Tazi, répond à ce problème
+par une \textbf{blockchain privée} partagée entre les acteurs.
+
+La solution repose sur un \textbf{Smart Contract Solidity} déployé sur un réseau \textbf{Hyperledger
+Besu} à consensus \textbf{QBFT} : il enregistre les lots, leurs étapes de transport et les mesures
+des capteurs, applique automatiquement les règles (rupture de la chaîne du froid, retard) et
+rend l'historique consultable par QR Code. Les données commerciales restent hors chaîne,
+chez leur auteur ; seule leur empreinte (hash) est publiée, ce qui rend toute modification
+détectable. Une application Node.js, livrée avec une interface web par rôle, lance le nœud,
+signe les transactions et explique ce qui se passe \enquote{en coulisses}.
+
+Les huit fonctions du cahier des charges sont livrées. Le contrat est couvert par 22 tests
+automatiques et la solution a été validée de bout en bout sur quatre machines réelles le
+16 novembre 2026.
+
+\textbf{Mots-clés :} blockchain, traçabilité, chaîne logistique, chaîne du froid, Smart Contract,
+Hyperledger Besu, QBFT, QR Code.
+
+% ---------------------------------------------------------------- Tables
+\tableofcontents
+
+% ---------------------------------------------------------------- Abréviations
+\chapter*{Liste des abréviations}
+
+\begin{description}[style=sameline, leftmargin=7em, labelwidth=6em, itemsep=3pt]
+\item[API] Application Programming Interface : interface d'échange entre l'interface
+  web et l'application
+\item[BFT] Byzantine Fault Tolerance : tolérance aux nœuds en panne ou malhonnêtes
+\item[CDC] Cahier des charges
+\item[EVM] Ethereum Virtual Machine : machine virtuelle qui exécute les Smart Contracts
+\item[HTTP(S)] Protocole du web (S : chiffré par TLS)
+\item[IoT] Internet of Things : capteurs connectés (température, position)
+\item[JSON] JavaScript Object Notation : format texte de données
+\item[MOA] Maîtrise d'ouvrage : le commanditaire du projet, ici le client
+\item[P2P] Pair à pair : échange direct entre nœuds, sans serveur central
+\item[PoA / PoS / PoW] Preuve d'autorité / d'enjeu / de travail : familles de consensus
+\item[QBFT] Quorum Byzantine Fault Tolerance : consensus utilisé par Besu
+\item[QR Code] Quick Response Code : code-barres 2D lisible par téléphone
+\item[RPC] Remote Procedure Call : interface d'appel du nœud Besu
+\end{description}

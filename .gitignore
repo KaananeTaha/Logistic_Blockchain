@@ -19,3 +19,17 @@ GUIDE-PRESENTATION.md
 Préparation_de_la_restitution_des_projets_informatique/
 # Générateurs des livrables (scripts, images, dépendances) : seuls les documents finaux sont publiés
 livrables/source/
+# Répartition interne des fichiers par membre (usage de l'équipe, pas pour le jury)
+livrables/Repartition_fichiers.md
+# Fichiers de verrou Office (document ouvert dans Word/PowerPoint)
+~$*
+# Fichiers intermédiaires de LaTeX (seul le PDF du rapport est publié)
+livrables/rapport/*.aux
+livrables/rapport/*.log
+livrables/rapport/*.toc
+livrables/rapport/*.out
+livrables/rapport/*.fls
+livrables/rapport/*.fdb_latexmk
+livrables/rapport/*.xdv
+livrables/rapport/*.synctex.gz
+livrables/rapport/rapport.pdf

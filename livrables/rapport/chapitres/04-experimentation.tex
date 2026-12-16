@@ -1,0 +1,222 @@
+\chapter{Expérimentation}
+\label{chap:experimentation}
+
+\section{Introduction}
+
+Ce chapitre est rédigé comme un guide d'utilisation : installation, puis le parcours d'un
+lot du point de vue de chaque rôle. Le jeu de données est celui du fil rouge : un lot de
+\textbf{500 vaccins antigrippaux} de Pharma Casablanca vers la Pharmacie Centrale Marrakech,
+transporté par Trans-Atlas Logistique, avec une plage de 2 à 8~°C. Les captures proviennent
+d'une instance de démonstration sur une seule machine ; le même parcours a été joué sur
+quatre machines.
+
+\section{Installation et lancement}
+
+\begin{enumerate}
+\item Installer \textbf{Node.js 18} ou plus récent et \textbf{Git}. Java et Besu sont téléchargés
+  automatiquement au premier lancement (environ 250~Mo, dans \texttt{app-data/tools/}).
+\item Récupérer le code : \texttt{git clone} \url{https://github.com/KaananeTaha/Logistic_Blockchain},
+  puis \texttt{npm install} dans le dossier.
+\item Lancer : \texttt{npm start}, ou double-clic sur \texttt{Lancer.command} (macOS) ou
+  \texttt{Lancer.bat} (Windows). L'interface s'ouvre dans le navigateur sur le port 3000.
+\item Première machine : \textbf{Créer le réseau}. Machines suivantes : \textbf{Rejoindre}, avec
+  l'adresse d'une machine membre et le code d'invitation affiché sur sa page Réseau.
+\item Pour passer à quatre validateurs, les validateurs en place votent l'ajout de chaque
+  nouvelle machine depuis la page Réseau.
+\end{enumerate}
+
+Un téléphone ou un autre poste peut utiliser l'application d'une machine sans rien installer,
+en ouvrant son adresse dans le navigateur.
+
+\section{Connexion et comptes}
+
+Chaque utilisateur crée un compte (nom, rôle souhaité, mot de passe de 8 caractères
+au moins). Le compte ne reçoit \textbf{aucun droit} tant que le Gestionnaire n'a pas validé sa
+demande. La connexion se fait en choisissant le compte et en saisissant le mot de passe,
+qui déverrouille la clé (\cref{fig:connexion}).
+
+\section{Gestionnaire}
+
+L'accueil du Gestionnaire (\cref{fig:gestionnaire}) affiche les indicateurs (lots en cours, ruptures
+du froid, retards, litiges, demandes d'accès) et une liste \textbf{À traiter}, classée par urgence. Il y
+valide les demandes d'accès, ouvre les dossiers en alerte et peut modifier les règles d'un
+lot ouvert : plage de température ou échéance, avec un \textbf{motif obligatoire}.
+
+\section{Fournisseur}
+
+Le Fournisseur saisit la nature, la quantité, le destinataire, la plage de température et
+l'échéance, ainsi que les \textbf{données privées} (numéro de lot interne, prix unitaire) qui
+resteront sur sa machine (\cref{fig:fournisseur}). Avant l'envoi, une confirmation récapitule ce
+qui sera inscrit et rappelle que l'action est définitive (\cref{fig:confirmation}). Il obtient ensuite
+le QR Code et peut imprimer l'étiquette du lot.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{accueil-fournisseur}
+\caption{Accueil du Fournisseur : création d'un lot et expéditions en cours}
+\label{fig:fournisseur}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{confirmation-lot}
+\caption{Confirmation avant la signature et l'inscription d'un lot}
+\label{fig:confirmation}
+\end{figure}
+
+\section{Transporteur}
+
+Le Transporteur voit ses missions, les plus urgentes d'abord (\cref{fig:transporteur}). Il ouvre
+un lot (en scannant ou en collant le lien du QR Code) et enregistre chaque étape : pris en
+charge, en douane, en stockage, en transit, avec une note facultative. Les mesures de
+température arrivent par la passerelle IoT ; en démonstration, elles sont produites par le
+simulateur \texttt{npm run iot -- <id> --user … --password … [--break]}, dont l'option
+\texttt{--break} provoque une rupture du froid.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{accueil-transporteur}
+\caption{Accueil du Transporteur : missions, statut et plage tolérée}
+\label{fig:transporteur}
+\end{figure}
+
+\section{Destinataire}
+
+Le Destinataire voit les livraisons attendues (\cref{fig:destinataire}). À la réception, il consulte
+la courbe de température et le parcours, puis \textbf{confirme la livraison} ou \textbf{ouvre un litige}
+avec un motif. Dans les deux cas, le lot est figé.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{accueil-destinataire}
+\caption{Accueil du Destinataire : livraisons attendues}
+\label{fig:destinataire}
+\end{figure}
+
+\section{Dossier d'un lot}
+
+Le dossier réunit l'état du lot (dernière mesure, temps hors plage, échéance, intégrité
+des données privées), la frise des étapes, et quatre onglets : \textbf{Résumé}, \textbf{Température},
+\textbf{Parcours} et \textbf{Preuve} (empreinte, vérification d'intégrité, QR Code, étiquette). Sur la
+\cref{fig:dossier}, le lot a été refusé pour rupture de la chaîne du froid à 12,4~°C.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{dossier-lot}
+\caption{Dossier d'un lot en litige après une rupture de la chaîne du froid}
+\label{fig:dossier}
+\end{figure}
+
+\section{Page publique ouverte par le QR Code}
+
+Quiconque scanne le QR Code, sans compte, voit le parcours signé, la courbe de température
+avec la plage tolérée, les alertes levées par le contrat et le numéro de bloc de chaque
+étape (\cref{fig:mobile,fig:ordinateur}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{page-publique-ordinateur}
+\caption{Page publique d'un lot sur ordinateur}
+\label{fig:ordinateur}
+\end{figure}
+
+\section{Alertes, registre et réseau}
+
+La page \textbf{Alertes} liste les alertes levées automatiquement par le contrat, sans intervention
+humaine (\cref{fig:alertes}). Le \textbf{Registre} montre le rythme des blocs, chaque inscription et
+le détail d'un bloc avec ses voisins (\cref{fig:registre}) ; le bouton \textbf{Simuler une falsification}
+montre, dans le navigateur seulement, que modifier un bloc casse la chaîne d'empreintes.
+La page \textbf{Réseau} affiche les machines, l'accord des validateurs et le diagnostic des
+connexions (\cref{fig:reseau}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{alertes}
+\caption{Page Alertes : retard et rupture du froid levés par le contrat}
+\label{fig:alertes}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{registre}
+\caption{Registre : battement de la chaîne, inscriptions et détail d'un bloc}
+\label{fig:registre}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{reseau}
+\caption{Page Réseau en vue blockchain, avec le panneau Coulisses (instance d'une seule machine)}
+\label{fig:reseau}
+\end{figure}
+
+\section{Tutoriel intégré}
+
+Le tutoriel fait jouer un rôle de bout en bout, en environ cinq minutes, sur un réseau
+fictif gardé dans l'onglet du navigateur (\cref{fig:tutoriel}) : il sert de \textbf{manuel d'utilisation}
+interactif et ne demande ni de créer ni de rejoindre un réseau.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{tutoriel}
+\caption{Tutoriel : choix du rôle et programme}
+\label{fig:tutoriel}
+\end{figure}
+
+\section{Tests et validation}
+
+\subsection{Tests automatiques}
+
+Le \cref{tab:tests} détaille les 22 tests automatiques du contrat et de l'application.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}>{\centering\arraybackslash}p{1cm}Y@{}}
+\toprule
+\entetetab{Fichier} & \entetetab{Tests} & \entetetab{Ce qui est vérifié} \\
+\midrule
+\texttt{test/Logistics\allowbreak Traceability.test.js} & 15 & Rôles et demandes d'accès, création et identifiants,
+  alertes froid et retard, règles, livraison, litige, lot figé après clôture \\
+\texttt{test/rules.test.js} & 3 & Une mesure est jugée selon la règle en vigueur au moment du relevé \\
+\texttt{test/genesis.test.js} & 2 & Bloc génésis QBFT (chaîne 1337, validateur fondateur, encodage extraData) \\
+\texttt{test/store.test.js} & 2 & Stockage hors chaîne : fichier absent, fichier abîmé \\
+\bottomrule
+\end{tabularx}
+\caption{Tests automatiques (22 au total, commande \texttt{npm test})}
+\label{tab:tests}
+\end{table}
+
+\subsection{Test sur quatre machines réelles}
+
+Un premier essai a eu lieu le 24 octobre 2026. Le 16 novembre 2026, le test a réussi :
+l'application a été installée sur les quatre ordinateurs de l'équipe
+(macOS et Windows), reliés en un réseau de quatre validateurs. Les scénarios joués sont
+présentés dans le \cref{tab:scenarios}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.8cm}YL{2.8cm}@{}}
+\toprule
+\entetetab{Scénario} & \entetetab{Résultat attendu} & \entetetab{Résultat} \\
+\midrule
+\textbf{Parcours complet : création, transport, mesures, réception} & Chaque étape visible sur
+  les quatre machines en quelques secondes & Conforme \\
+\textbf{Rupture du froid et retard} & Alerte levée automatiquement, une seule par lot & Conforme \\
+\textbf{Panne d'une machine} & La chaîne continue avec 3 validateurs sur 4 & Conforme \\
+\textbf{Perte puis retour du quorum (2 machines éteintes)} & Pause sans bloc invalide, puis reprise
+  et inscription des actions en attente & Conforme, reprise en 1 à 2~min \\
+\textbf{Persistance : tout éteindre puis rallumer} & Aucune donnée perdue, rattrapage des blocs
+  manquants & Conforme \\
+\textbf{Modification d'une donnée privée} & Intégrité signalée \enquote{Modifiées} & Conforme \\
+\bottomrule
+\end{tabularx}
+\caption{Scénarios du test sur quatre machines}
+\label{tab:scenarios}
+\end{table}
+
+\section{Conclusion}
+
+Le parcours complet fonctionne pour les quatre rôles, sur une machine comme sur quatre.
+Les règles s'appliquent sans intervention humaine, la panne d'une machine n'interrompt
+pas le service, et une perte de quorum se traduit par une pause sûre suivie d'une reprise
+automatique.

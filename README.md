@@ -228,7 +228,7 @@ Le détail de chaque étape est dans [docs/parcours.md](docs/parcours.md). Passe
 | `scripts/` | Scénario de démonstration, simulateur de capteur, export du contrat compilé |
 | `Lancer.command`, `Lancer.bat` | Lanceurs par double-clic |
 | `docs/` | Réseau, architecture et décisions (dont la persistance), parcours, consensus |
-| `livrables/` | Livrables de la soutenance : rapport et présentation (Word/PowerPoint et PDF), PV de réception signé par le client |
+| `livrables/` | Livrables de la soutenance : rapport (source LaTeX dans `livrables/rapport/`, et PDF), présentation (PowerPoint et PDF), PV de réception signé par le client |
 
 Tout ce que l'application écrit se trouve dans `app-data/` (ignoré par git) : `config.json` (réseau, annuaire des nœuds), `nodekey` (clé privée du nœud), `genesis.json`, `besu-data/` (la blockchain), `keystore/` (comptes chiffrés), `offchain/` (données privées, notes, suivi des litiges traités et des notifications lues), `tools/` (Java et Besu téléchargés).
 

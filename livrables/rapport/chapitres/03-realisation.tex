@@ -1,0 +1,489 @@
+\chapter{Réalisation}
+\label{chap:realisation}
+
+\section{Introduction}
+
+Ce chapitre justifie les choix techniques, décrit l'architecture modulaire de l'application,
+spécifie le contrat et l'API, puis présente les algorithmes principaux avec leur justification
+et leur efficacité. Il se termine par les difficultés rencontrées et les solutions apportées.
+
+\section{Choix techniques argumentés}
+
+\subsection{Plateforme blockchain et consensus}
+
+Nous avons retenu \textbf{Hyperledger Besu}, client Ethereum libre conçu pour les réseaux
+privés \cite{besu26}. Il exécute des Smart Contracts \textbf{Solidity} sur l'EVM \cite{wood14} et se
+pilote avec l'outillage Ethereum standard. \textbf{Hyperledger Fabric}, l'autre candidat sérieux,
+impose une infrastructure plus lourde (autorités de certification, ordonnanceur, canaux)
+pour un gain limité à notre échelle.
+
+Le consensus est \textbf{QBFT}, de la famille BFT \cite{lamport82}, \cite{castro99}, \cite{moniz20}.
+À tour de rôle, un validateur propose un bloc ; les autres le ré-exécutent, et le bloc est
+\textbf{définitif} dès qu'un quorum de $\lceil 2N/3 \rceil$ validateurs l'approuve
+(\cref{fig:qbft}). Avec $N$ validateurs, le réseau tolère $f$ fautes (panne ou mensonge) si
+$N \geq 3f + 1$ : il faut donc \textbf{4 validateurs} pour tolérer une faute, et le quorum vaut
+alors 3. Un bloc est produit toutes les \textbf{2 secondes}. Le \cref{tab:consensus} explique
+pourquoi les autres mécanismes ont été écartés.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{qbft}
+\caption{Les trois phases de QBFT sur un réseau de quatre validateurs}
+\label{fig:qbft}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}Y@{}}
+\toprule
+\entetetab{Mécanisme} & \entetetab{Pourquoi écarté} \\
+\midrule
+\textbf{Preuve de travail (PoW)} & Énergivore, lent, finalité seulement probabiliste ; avec 4 nœuds,
+  une machine puissante contrôlerait la chaîne. Plus pris en charge par Besu. \\
+\textbf{Preuve d'enjeu (PoS)} & Suppose un jeton à valeur économique et de nombreux participants
+  anonymes : inadapté à un consortium connu. \\
+\textbf{Clique (preuve d'autorité)} & Plus simple, mais plus pris en charge par Besu. \\
+\textbf{IBFT 2.0} & Prédécesseur de QBFT, gardé pour les réseaux existants ; QBFT est recommandé
+  pour un nouveau réseau. \\
+\textbf{Raft} & Ne tolère que les pannes, pas les comportements malveillants : un leader malhonnête
+  n'est pas détecté. \\
+\textbf{Base centralisée} & Pas de consensus : celui qui héberge la base peut réécrire l'historique
+  sans être détecté. \\
+\bottomrule
+\end{tabularx}
+\caption{Mécanismes de consensus écartés}
+\label{tab:consensus}
+\end{table}
+
+\subsection{Langages, frameworks et outils}
+
+Le \cref{tab:outils} justifie chaque choix et indique l'option écartée.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{2.7cm}L{2.9cm}YL{3.1cm}@{}}
+\toprule
+\entetetab{Besoin} & \entetetab{Choix} & \entetetab{Justification} & \entetetab{Écarté} \\
+\midrule
+\textbf{Smart Contract} & Solidity 0.8.24 & Langage de référence de l'EVM ; contrôles de
+  dépassement intégrés & Chaincode Go (Fabric) \\
+\textbf{Backend} & Node.js, Express, ethers v6 & Un seul langage (JavaScript) de l'interface au
+  contrat ; ethers signe les transactions et lit le contrat & Java Spring, Python : deux
+  langages à maintenir \\
+\textbf{Interface} & HTML, CSS, JavaScript & Aucune étape de compilation ; servie par
+  l'application elle-même & React : outillage en plus pour un gain limité \\
+\textbf{Compilation et tests} & Hardhat & Compile le contrat et exécute les tests sur une chaîne
+  en mémoire & Truffle : plus maintenu \\
+\textbf{QR Codes} & qrcode (npm) & Génère l'image du QR Code côté serveur & Service en ligne :
+  dépendance externe \\
+\textbf{Gestion de version} & Git, GitHub & Une branche par membre, intégration par pull request
+  & Échange de fichiers \\
+\textbf{Environ\-nement} & VS Code, macOS et Windows & Éditeur commun ; l'application doit tourner
+  sur les machines des quatre membres & -- \\
+\bottomrule
+\end{tabularx}
+\caption{Choix des langages, frameworks et outils}
+\label{tab:outils}
+\end{table}
+
+\subsection{Stockage des données}
+
+La question du SGBD se pose différemment dans une blockchain : \textbf{la chaîne elle-même
+est la base partagée}. Besu l'écrit sur disque dans une base clé-valeur \textbf{RocksDB}, et
+chaque nœud en garde une copie complète : la persistance vient de la réplication. Les
+données confidentielles, elles, ne vont jamais sur la chaîne : elles restent dans un fichier
+JSON sur la machine de leur auteur, et seule leur \textbf{empreinte keccak-256} \cite{nist15} est
+inscrite (\cref{fig:donnees,tab:persistance}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{donnees-hors-chaine}
+\caption{Répartition des données sur et hors chaîne ; une modification change l'empreinte}
+\label{fig:donnees}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}L{4.2cm}Y@{}}
+\toprule
+\entetetab{Donnée} & \entetetab{Emplacement} & \entetetab{Persistance} \\
+\midrule
+\textbf{Blocs, transactions, état du contrat (lots, rôles, historique, mesures)}
+  & \texttt{app-data/besu-data/} & Écrite par chaque nœud Besu (RocksDB), répliquée sur tous les nœuds \\
+\textbf{Données privées des lots, notes, litiges traités, notifications lues}
+  & \texttt{app-data/offchain/} \texttt{<chainId>-\allowbreak<contrat>.json} & Un fichier par blockchain, sur la machine de l'auteur \\
+\textbf{Comptes utilisateurs} & \texttt{app-data/keystore/} & Un fichier chiffré par compte (scrypt + AES) \\
+\textbf{Identité et configuration de la machine} & \texttt{nodekey}, \texttt{config.json}, \texttt{genesis.json}
+  & Créés à la création du réseau ou à l'adhésion \\
+\bottomrule
+\end{tabularx}
+\caption{Où et comment chaque donnée persiste}
+\label{tab:persistance}
+\end{table}
+
+Pour la chaîne, nous avons aussi étudié Hardhat (tout en mémoire, perdu à l'arrêt : gardé
+pour les tests), Ganache (projet archivé) et Anvil (nœud unique, sans décentralisation).
+Seuls des nœuds Besu avec un dossier de données répondent à la fois au besoin de persistance
+et de décentralisation.
+
+\section{Architecture modulaire}
+
+Un seul processus Node.js par machine lance l'interface, l'API et le nœud Besu ; Java et
+Besu sont téléchargés au premier lancement. Le code est découpé en modules à responsabilité
+unique (\cref{tab:modules}).
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{5.4cm}Y@{}}
+\toprule
+\entetetab{Module} & \entetetab{Rôle} \\
+\midrule
+\texttt{contracts/Logistics\allowbreak Traceability.sol} & Source de vérité : rôles, lots, historique, mesures, règles, événements \\
+\texttt{backend/src/index.js} & Point d'entrée : serveur Express, routes, boucle de maintenance \\
+\texttt{backend/src/config.js} & Dossiers de données, ports, écriture atomique des fichiers \\
+\texttt{backend/src/besu.js} & Téléchargement, configuration et lancement du nœud Besu ; bloc génésis QBFT \\
+\texttt{backend/src/node.js} & Cycle de vie du nœud : création ou adhésion, boucle de maintenance, reprise après blocage \\
+\texttt{backend/src/peers.js} & Annuaire des machines, connexions entre nœuds, votes de validateurs, diagnostic \\
+\texttt{backend/src/chain.js} & Connexion au contrat, envoi des transactions avec suivi des étapes, lecture des lots \\
+\texttt{backend/src/auth.js} & Comptes chiffrés, sessions, signature au nom de l'utilisateur connecté \\
+\texttt{backend/src/store.js} & Stockage hors chaîne, JSON canonique et empreinte \\
+\texttt{backend/src/keeper.js} & Contrôle périodique des délais dépassés \\
+\texttt{backend/src/netlog.js} & Journal des événements réseau affiché dans l'interface \\
+\texttt{backend/src/routes/*.js} & API REST : setup, network, auth, lots, iot, notifications, admin \\
+\texttt{frontend/} & Interface : \texttt{app.js} (pages par rôle), \texttt{lot.html}/\texttt{lot.js} (page publique),
+  \texttt{tutorial.js}, \texttt{common.js}, \texttt{style.css} \\
+\texttt{scripts/} & Scénario de démonstration, simulateur de capteur, export du contrat compilé \\
+\texttt{test/} & Tests du contrat, du bloc génésis, des règles et du stockage \\
+\bottomrule
+\end{tabularx}
+\caption{Modules du code source}
+\label{tab:modules}
+\end{table}
+
+\section{Spécifications techniques}
+
+\subsection{Modèle de données du contrat}
+
+Un lot est une structure inscrite sur la chaîne (\cref{tab:lot}) ; son identifiant de 32 octets
+est aussi le contenu du QR Code. Les températures sont stockées en dixièmes de degré
+(\texttt{int16}) pour éviter les nombres à virgule, absents de Solidity.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.4cm}L{3.2cm}Y@{}}
+\toprule
+\entetetab{Champ} & \entetetab{Type} & \entetetab{Rôle} \\
+\midrule
+\texttt{id} & \texttt{bytes32} & Identifiant unique, contenu du QR Code \\
+\texttt{dataHash} & \texttt{bytes32} & Empreinte des données privées stockées hors chaîne \\
+\texttt{nature}, \texttt{quantity}, \texttt{manufactureDate} & \texttt{string}, \texttt{uint32}, \texttt{uint64} & Description publique du lot \\
+\texttt{minTemp}, \texttt{maxTemp} & \texttt{int16} & Plage de température tolérée, en dixièmes de °C \\
+\texttt{deadline} & \texttt{uint64} & Date limite de livraison (horodatage Unix) \\
+\texttt{supplier}, \texttt{recipient} & \texttt{address} & Fournisseur et destinataire désigné \\
+\texttt{status} & \texttt{enum Status} & Created, PickedUp, InCustoms, InStorage, InTransit, Delivered, Disputed \\
+\texttt{coldChainBreach}, \texttt{late} & \texttt{bool} & Alertes levées par les règles automatiques \\
+\texttt{createdAt} & \texttt{uint64} & Date de création \\
+\bottomrule
+\end{tabularx}
+\caption{Structure d'un lot dans le Smart Contract}
+\label{tab:lot}
+\end{table}
+
+Chaque lot a en plus un \textbf{historique} (liste d'événements : statut, acteur, date, empreinte
+d'une note) qui ne fait que s'allonger. Les rôles (\texttt{None}, \texttt{Supplier}, \texttt{Carrier},
+\texttt{Manager}, \texttt{Recipient}) et l'annuaire des noms sont aussi sur la chaîne : toutes les
+machines voient les mêmes comptes sans serveur central.
+
+\subsection{Fonctions du contrat}
+
+Le \cref{tab:fonctions-contrat} spécifie chaque fonction du contrat.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}L{2.4cm}L{3.3cm}Y@{}}
+\toprule
+\entetetab{Fonction} & \entetetab{Appelant} & \entetetab{Préconditions} & \entetetab{Effet et événement} \\
+\midrule
+\texttt{requestAccess(role, nom)} & Tout compte & Rôle valide, nom de 1 à 64 octets
+  & Demande enregistrée, aucun droit ; \texttt{AccessRequested} \\
+\texttt{grantRole(compte, rôle)} & Gestionnaire & -- & Rôle attribué ou retiré ; \texttt{RoleGranted} \\
+\texttt{createLot(...)} & Fournisseur & Destinataire ayant le rôle, min $\leq$ max, échéance future
+  & Lot créé, identifiant calculé ; \texttt{LotCreated} \\
+\texttt{updateStatus(id, statut, note)} & Transporteur & Lot ouvert, statut de transport
+  & Étape ajoutée, délai contrôlé ; \texttt{StatusUpdated} \\
+\texttt{recordSensorData(id, t, lat, lon)} & Transporteur & Lot ouvert
+  & Mesure émise, règles contrôlées ; \texttt{SensorReading}, \texttt{AnomalyRaised} \\
+\texttt{checkDeadline(id)} & Tous & Lot ouvert & Alerte de retard si l'échéance est dépassée \\
+\texttt{setRules(id, min, max, échéance)} & Gestionnaire & Lot ouvert, min $\leq$ max
+  & Règles modifiées ; \texttt{RulesUpdated} (motif joint) \\
+\texttt{confirmDelivery(id)} & Destinataire désigné & Lot ouvert & Lot livré et figé ; \texttt{DeliveryConfirmed} \\
+\texttt{raiseDispute(id, motif)} & Destinataire désigné & Lot ouvert & Lot en litige et figé ; \texttt{DisputeRaised} \\
+\texttt{getLot}, \texttt{getHistory}, \texttt{getLotIds}, \texttt{getMembers} & Tous (lecture) & --
+  & Lecture gratuite, sans transaction \\
+\bottomrule
+\end{tabularx}
+\caption{Spécification des fonctions du Smart Contract}
+\label{tab:fonctions-contrat}
+\end{table}
+
+Les contrôles d'accès sont factorisés dans trois modificateurs : \texttt{onlyRole} (le compte a le
+rôle exigé), \texttt{lotExists} et \texttt{notClosed} (le lot n'est ni livré ni en litige). Un appel qui
+viole une condition est \textbf{refusé par le contrat sur chaque nœud} et rien n'est inscrit.
+
+\subsection{Cycle de vie d'un lot}
+
+La \cref{fig:cycle} montre les états d'un lot et la fonction du contrat appelée à chaque étape.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{cycle-de-vie}
+\caption{Cycle de vie d'un lot et fonction du contrat à chaque étape}
+\label{fig:cycle}
+\end{figure}
+
+\subsection{API de l'application}
+
+Le \cref{tab:api} liste les principales routes de l'API.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{7.2cm}Y@{}}
+\toprule
+\entetetab{Route} & \entetetab{Rôle} \\
+\midrule
+\texttt{GET /api/state}, \texttt{POST /api/setup/create | join | leave} & État de la machine ; créer,
+  rejoindre ou quitter un réseau \\
+\texttt{/api/network/*} & Nœuds, pairs, votes de validateurs, diagnostic, adresse publique \\
+\texttt{POST /api/auth/register | login | logout | request}, \texttt{GET /api/auth/me}
+  & Comptes, sessions et demandes de rôle \\
+\texttt{GET /api/lots}, \texttt{POST /api/lots}, \texttt{GET /api/lots/:id} & Liste, création (Fct1) et
+  dossier d'un lot avec contrôle d'intégrité \\
+\texttt{POST /api/lots/:id/status | deliver | dispute | rules | ack} & Transport (Fct2), réception (Fct6),
+  règles (Fct8), litige traité \\
+\texttt{GET /api/lots/:id/qrcode} & Image du QR Code (Fct5) \\
+\texttt{POST /api/iot/:lotId} & Passerelle capteur (Fct3) \\
+\texttt{GET /api/alerts}, \texttt{/api/members}, \texttt{/api/explorer}, \texttt{POST /api/roles}
+  & Alertes (Fct7), annuaire, registre des blocs, attribution des rôles (Fct8) \\
+\texttt{GET /api/notifications}, \texttt{POST /api/notifications/seen} & Nouvelles utiles au rôle connecté \\
+\bottomrule
+\end{tabularx}
+\caption{Principales routes de l'API}
+\label{tab:api}
+\end{table}
+
+\section{Algorithmes principaux}
+
+Les algorithmes sont écrits en langage algorithmique ; le code correspondant est indiqué
+pour chacun, et les extraits Solidity et JavaScript sont en annexe.
+
+\subsection{Création d'un lot et identifiant unique}
+
+\begin{algo}
+\kw{ALGORITHME} CréerLot
+\kw{ENTRÉES} : expéditeur, nature, quantité, dateFab, min, max, échéance, destinataire, empreinte
+\kw{DÉBUT}
+  \kw{SI} rôle(expéditeur) $\neq$ Fournisseur \kw{ALORS REFUSER} "Rôle non autorisé"
+  \kw{SI} rôle(destinataire) $\neq$ Destinataire \kw{ALORS REFUSER} "Destinataire invalide"
+  \kw{SI} min > max \kw{ALORS REFUSER} "Seuils invalides"
+  \kw{SI} échéance $\leq$ maintenant \kw{ALORS REFUSER} "Date limite passée"
+  id $\leftarrow$ keccak256(expéditeur, compteur[expéditeur], empreinte)
+  compteur[expéditeur] $\leftarrow$ compteur[expéditeur] + 1
+  lots[id] $\leftarrow$ nouveau lot (statut Créé, alertes à faux)
+  ajouter id à la liste des lots
+  ajouter (Créé, expéditeur, maintenant) à historique[id]
+  \kw{ÉMETTRE} LotCreated(id, expéditeur, destinataire)
+  \kw{RETOURNER} id
+\kw{FIN}
+\end{algo}
+
+\textbf{Justification.} L'identifiant mêle l'adresse du fournisseur et un compteur propre à ce
+fournisseur : deux lots identiques reçoivent deux identifiants différents (testé), et personne
+ne peut prédire ni réserver l'identifiant d'un autre. Tous les contrôles précèdent toute
+écriture : un appel refusé ne laisse aucune trace. \textbf{Efficacité.} Temps constant, $O(1)$ : un
+hachage, un nombre fixe d'écritures ; aucune boucle, donc un coût en gaz borné quel que
+soit le nombre de lots.
+
+\subsection{Mesure d'un capteur et règle de la chaîne du froid}
+
+\begin{algo}
+\kw{ALGORITHME} EnregistrerMesure
+\kw{ENTRÉES} : id, température, latitude, longitude (signé par un Transporteur)
+\kw{DÉBUT}
+  \kw{SI} lot inconnu \kw{OU} lot clôturé \kw{ALORS REFUSER}
+  \kw{ÉMETTRE} SensorReading(id, température, latitude, longitude, maintenant)
+  \kw{SI NON} lot.rupture \kw{ET} (température < lot.min \kw{OU} température > lot.max) \kw{ALORS}
+    lot.rupture $\leftarrow$ vrai
+    \kw{ÉMETTRE} AnomalyRaised(id, "Rupture de la chaîne du froid")
+  \kw{FIN SI}
+  ContrôlerDélai(id)
+\kw{FIN}
+\end{algo}
+
+\textbf{Justification.} Un contrat ne s'exécute que lorsqu'on l'appelle : la règle est donc placée
+\textbf{dans la transaction qui apporte la mesure}. Le drapeau \texttt{rupture} garantit une seule
+alerte par lot, même si cent mesures sont hors plage. Les mesures sont émises comme
+événements plutôt que stockées dans le contrat : elles restent dans les blocs, lisibles par
+tous, sans faire grossir l'état. Si le Gestionnaire élargit la plage plus tard, une mesure
+déjà inscrite reste jugée selon la règle en vigueur au moment du relevé (3 tests dédiés).
+\textbf{Efficacité.} $O(1)$ par mesure.
+
+\subsection{Contrôle automatique des délais (keeper)}
+
+\begin{algo}
+\kw{ALGORITHME} Ronde                       (toutes les 10 s, sur chaque machine)
+\kw{DÉBUT}
+  \kw{SI} une ronde est déjà en cours \kw{ALORS RETOURNER}
+  \kw{POUR CHAQUE} id \kw{DANS} listeDesLots \kw{FAIRE}
+    lot $\leftarrow$ lire(id)
+    \kw{SI NON} lot.retard \kw{ET} lot ouvert \kw{ET} maintenant > lot.échéance \kw{ALORS}
+      \kw{ATTENDRE} un délai aléatoire entre 0 et 6 s
+      \kw{SI} lire(id).retard \kw{ALORS CONTINUER}     (une autre machine l'a déjà fait)
+      envoyer checkDeadline(id), signé par la clé du nœud
+    \kw{FIN SI}
+  \kw{FIN POUR}
+\kw{FIN}
+\end{algo}
+
+\textbf{Justification.} Sans transaction, un lot oublié ne serait jamais déclaré en retard. Chaque
+machine fait donc la ronde, ce qui ne dépend d'aucun utilisateur connecté ni d'une machine
+particulière. L'attente aléatoire et la relecture évitent que les quatre machines envoient la
+même transaction ; si deux l'envoient quand même, le contrat n'émet l'alerte qu'une fois
+grâce au drapeau \texttt{retard}. \textbf{Efficacité.} $O(n)$ lectures par ronde pour $n$ lots, gratuites
+car locales ; au plus une transaction par lot en retard. Pour un volume réel, on filtrerait les
+lots ouverts à partir des événements plutôt que de relire toute la liste.
+
+\subsection{Empreinte des données privées et contrôle d'intégrité}
+
+\begin{algo}
+\kw{FONCTION} Canonique(v)
+\kw{DÉBUT}
+  \kw{SI} v est une liste \kw{ALORS RETOURNER} "[" + Canonique de chaque élément, séparés par "," + "]"
+  \kw{SI} v est un objet \kw{ALORS}
+    \kw{RETOURNER} "\{" + pour chaque clé k triée : texte(k) + ":" + Canonique(v[k]), séparés par "," + "\}"
+  \kw{RETOURNER} texte(v)
+\kw{FIN}
+
+\kw{ALGORITHME} VérifierIntégrité(id)
+\kw{DÉBUT}
+  privé $\leftarrow$ lireHorsChaîne(id) ; lot $\leftarrow$ lireSurChaîne(id)
+  \kw{SI} privé absent \kw{ALORS RETOURNER} "non disponible sur cette machine"
+  \kw{SI} keccak256(Canonique(privé)) = lot.dataHash \kw{ALORS RETOURNER} "Intactes"
+  \kw{SINON RETOURNER} "Modifiées"
+\kw{FIN}
+\end{algo}
+
+\textbf{Justification.} Deux sérialisations d'un même objet peuvent différer par l'ordre des clés ;
+le JSON canonique (clés triées) garantit qu'un même contenu donne toujours la même
+empreinte. Changer un seul caractère, par exemple un prix de 85 à 86~MAD, change
+complètement l'empreinte (\cref{fig:donnees}). \textbf{Efficacité.} Linéaire dans la taille des
+données privées, quelques centaines d'octets ici. La lecture du fichier distingue l'absence
+(stockage vide) d'un fichier abîmé, qui fait échouer l'écriture au lieu d'effacer les données (testé).
+
+\subsection{Parcours d'une transaction}
+
+\begin{algo}
+\kw{ALGORITHME} Envoyer(compte, fonction, arguments, motif facultatif)
+\kw{DÉBUT}
+  données $\leftarrow$ encoder(fonction, arguments)
+  \kw{SI} motif \kw{ALORS} données $\leftarrow$ données + empreinte(motif)     (joint sans changer le contrat)
+  simuler l'appel sur le nœud local
+  \kw{SI} la simulation échoue \kw{ALORS RETOURNER} "Refusée par le Smart Contract" + raison
+  tx $\leftarrow$ signer(données, clé privée du compte)               (ECDSA : r, s)
+  vérifier que la clé publique retrouvée depuis (r, s) donne bien l'adresse du compte
+  diffuser tx au réseau
+  \kw{ATTENDRE} l'inscription dans un bloc
+  \kw{RETOURNER} numéro de bloc, gaz utilisé, événements émis
+\kw{FIN}
+\end{algo}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{transaction}
+\caption{Les étapes d'une transaction, de la saisie à l'inscription}
+\label{fig:transaction}
+\end{figure}
+
+\textbf{Justification.} La simulation préalable donne à l'utilisateur la vraie raison d'un refus du
+contrat (\enquote{Destinataire invalide}) avant toute signature, au lieu d'une transaction rejetée
+sans explication. Chaque étape est publiée au panneau \textbf{Coulisses} avec ses vraies valeurs
+(\cref{fig:transaction}). Le motif d'un changement de règles est ajouté \textbf{après} les arguments :
+le contrat l'ignore à l'exécution, mais il reste inscrit dans la transaction, ce qui a satisfait
+l'exigence du client sans redéployer le contrat. \textbf{Efficacité.} Le temps est dominé par
+l'attente du bloc : 2~s en moyenne avec QBFT, sans frais (gaz à prix nul sur le réseau privé).
+
+\subsection{Connexion et maintien du réseau}
+
+\begin{algo}
+\kw{ALGORITHME} Maintenance                 (toutes les 10 s, sur chaque machine)
+\kw{DÉBUT}
+  \kw{POUR CHAQUE} machine connue de l'annuaire \kw{FAIRE}
+    \kw{SI} son nœud n'est pas parmi nos pairs \kw{ALORS} admin_addPeer(son adresse)
+  \kw{FIN POUR}
+  \kw{SI} blocage détecté \kw{ALORS} redémarrer le nœud local      (voir ci-dessous)
+  rattacher le contrat si la chaîne vient d'être synchronisée
+  Ronde()                                                 (keeper)
+\kw{FIN}
+
+blocage détecté $\Leftrightarrow$ validateurs en ligne $\geq$ quorum
+                 \kw{ET} tour QBFT $\geq$ 5
+                 \kw{ET} aucun nouveau bloc depuis 30 s
+                 \kw{ET} nœud démarré depuis plus de 180 s
+\end{algo}
+
+\textbf{Justification.} L'amorçage par \emph{bootnode} lisait mal les adresses sous Windows ;
+l'application ouvre donc elle-même les connexions, à partir de l'annuaire qu'elle tient
+à jour. Après une longue coupure, QBFT double son délai d'attente à chaque tour manqué ;
+quand le quorum est revenu mais que la chaîne ne repart pas, redémarrer le nœud
+remet ce délai à zéro. Les quatre conditions évitent un redémarrage pendant une pause
+légitime (quorum absent) ou juste après le lancement. \textbf{Efficacité.} $O(m)$ appels locaux
+pour $m$ machines, toutes les 10~s ; reprise mesurée en une à deux minutes.
+
+\section{Sécurité}
+
+\begin{description}
+\item[Comptes] la clé privée de chaque utilisateur est chiffrée par son mot de passe
+  (format keystore Ethereum, dérivation scrypt \cite{rfc7914} puis AES) ; elle n'est
+  déchiffrée en mémoire que pendant la session.
+\item[Sessions] jeton aléatoire de 24 octets dans un cookie \texttt{HttpOnly} et \texttt{SameSite=Lax}.
+\item[Droits] le rôle n'est pas stocké par l'application mais lu dans le contrat ; même une
+  application modifiée ne peut pas faire accepter une action interdite par les autres nœuds.
+\item[Réseau] un code d'invitation protège l'annuaire des machines ; les actions
+  d'administration du nœud ne sont acceptées que depuis la machine elle-même.
+\item[Intégrité] toute modification des données privées est détectée par comparaison d'empreinte.
+\end{description}
+
+\section{Difficultés rencontrées}
+
+Le \cref{tab:difficultes} récapitule les difficultés rencontrées et les solutions apportées.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.6cm}L{4.4cm}Y@{}}
+\toprule
+\entetetab{Difficulté} & \entetetab{Cause} & \entetetab{Solution apportée} \\
+\midrule
+\textbf{Besu sous Windows} & L'adresse du nœud d'amorçage était mal lue
+  & Connexions directes ouvertes par l'application (\texttt{admin\_addPeer}) \\
+\textbf{Machines qui ne se voient pas} & Wi-Fi d'école qui isole les appareils, pare-feu
+  & Diagnostic intégré (application, ports, horloge) ; partage de connexion ou VPN \\
+\textbf{Reprise lente après coupure} & Le délai QBFT double à chaque tour manqué
+  & Redémarrage automatique du nœud bloqué ; reprise en 1 à 2~min \\
+\textbf{Horloges désynchronisées} & QBFT refuse les blocs datés du futur
+  & Écart d'horloge mesuré et signalé par le diagnostic \\
+\textbf{Motif des changements de règles} & Exigé par le client, contrat déjà déployé
+  & Empreinte du motif jointe à la transaction, texte gardé hors chaîne \\
+\textbf{Empreintes dans le navigateur} & \texttt{crypto.subtle} n'existe pas sur une page servie en HTTP
+  & SHA-256 écrit en JavaScript pour la démonstration de falsification \\
+\bottomrule
+\end{tabularx}
+\caption{Difficultés rencontrées et solutions}
+\label{tab:difficultes}
+\end{table}
+
+\section{Conclusion}
+
+La réalisation s'appuie sur des briques libres et éprouvées : Besu et QBFT pour le réseau,
+Solidity pour les règles, Node.js pour l'application. Les algorithmes principaux sont simples
+et de coût constant ou linéaire ; les difficultés rencontrées sur de vraies machines
+ont chacune donné une fonction de l'application (connexion directe, diagnostic, reprise
+automatique). Le chapitre suivant montre la solution en fonctionnement.

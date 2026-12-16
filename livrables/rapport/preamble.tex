@@ -1,0 +1,142 @@
+% Préambule du rapport PRJINFO-18 (compiler avec XeLaTeX : latexmk -xelatex rapport.tex)
+
+% --- Polices et langue -------------------------------------------------------
+\usepackage{fontspec}            % Latin Modern par défaut (moteur Unicode)
+\usepackage{newunicodechar}
+\usepackage[french]{babel}       % espaces fines avant : ; ? ! gérées automatiquement
+\frenchsetup{StandardItemLabels=false}
+
+% --- Mise en page --------------------------------------------------------------
+\usepackage[a4paper, top=3.2cm, bottom=2.6cm, left=2.5cm, right=2.5cm,
+            headheight=46pt, headsep=12pt]{geometry}
+\usepackage[parfill]{parskip}    % paragraphes séparés par un petit blanc, sans retrait
+\setlength{\parskip}{0.55\baselineskip plus 2pt minus 1pt}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+
+% --- Paquets ------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fvextra}             % code et algorithmes : Unicode, coupure des longues lignes
+\usepackage[most]{tcolorbox}
+\usepackage[autostyle]{csquotes} % \enquote{...} -> « ... » (après fvextra)
+
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black,
+            urlcolor={rgb:blue,6;black,4}, pdfusetitle,
+            pdftitle={Traçabilité logistique sur blockchain - Rapport PRJINFO-18},
+            pdfauthor={Nizar El Kardoudi, Ikhlass Moutaouakil, Mohamed Taha Kaanane, Saad Mottassaf}]{hyperref}
+\usepackage[french, nameinlink, noabbrev]{cleveref}  % après hyperref
+\AtBeginDocument{%
+  \crefname{figure}{figure}{figures}%
+  \crefname{table}{tableau}{tableaux}%
+  \crefname{chapter}{chapitre}{chapitres}%
+  \crefname{section}{section}{sections}%
+}
+
+\counterwithout{figure}{chapter}   % numérotation continue : Figure 1 à 21
+\counterwithout{table}{chapter}    % Tableau 1 à 22
+
+% --- Légendes -------------------------------------------------------------------
+\addto\captionsfrench{\def\listfigurename{Liste des figures}\def\listtablename{Liste des tableaux}\def\tablename{\textsc{Tableau}}\def\figurename{\textsc{Figure}}}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{0pt}
+
+% --- Flottants : moins de pages à moitié vides -----------------------------------
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\floatsep}{14pt plus 4pt minus 4pt}
+\setlength{\textfloatsep}{16pt plus 4pt minus 4pt}
+\setlength{\intextsep}{12pt plus 4pt minus 4pt}
+
+% --- Titres : chapitre en haut de page ------------------------------------------
+\titleformat{\chapter}[hang]{\huge\bfseries}{\chaptertitlename\ \thechapter\ :}{0.4em}{}
+\titleformat{name=\chapter, numberless}[hang]{\huge\bfseries}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{22pt}
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{16pt plus 4pt minus 2pt}{6pt plus 2pt}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{4pt plus 2pt}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt}{0.8em}
+
+% --- Tables des matières, figures, tableaux ---------------------------------------
+\setcounter{tocdepth}{2}
+\titlecontents{chapter}[0pt]{\addvspace{10pt}\bfseries}%
+  {\chaptertitlename\ \thecontentslabel\ :\ }{}{\hfill\contentspage}
+\titlecontents{figure}[6.2em]{}%
+  {\contentslabel[\figurename~\thecontentslabel~--]{6.2em}}{}%
+  {\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{table}[6.8em]{}%
+  {\contentslabel[\tablename~\thecontentslabel~--]{6.8em}}{}%
+  {\titlerule*[0.6pc]{.}\contentspage}
+
+% --- En-tête et pied de page -------------------------------------------------------
+\newcommand{\entete}{%
+  \raisebox{-0.35\height}{\includegraphics[height=40pt]{logo-left}}\hfill
+  \textbf{PRJINFO-18 \textperiodcentered{} Traçabilité logistique sur blockchain}\hfill
+  \raisebox{-0.35\height}{\includegraphics[height=26pt]{logo-right}}}
+\fancypagestyle{rapport}{%
+  \fancyhf{}
+  \fancyhead[C]{\entete}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0.6pt}}
+\fancypagestyle{plain}{%   pages de chapitre : même en-tête
+  \fancyhf{}
+  \fancyhead[C]{\entete}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0.6pt}}
+\fancypagestyle{couverture}{%
+  \fancyhf{}
+  \fancyhead[C]{\entete}
+  \renewcommand{\headrulewidth}{0.6pt}}
+
+% --- Algorithmes et code -------------------------------------------------------------
+\tcbset{codebox/.style={breakable, enhanced, colback=gray!6, colframe=gray!55,
+  boxrule=0.5pt, arc=0pt, left=8pt, right=6pt, top=3pt, bottom=3pt,
+  before skip=8pt, after skip=8pt}}
+\fvset{fontsize=\small, numbers=left, numbersep=8pt, breaklines=true,
+  breakindent=1.5em, breaksymbolleft={}, tabsize=2}
+\renewcommand{\theFancyVerbLine}{\tiny\color{gray}\arabic{FancyVerbLine}}
+% Algorithme : mots-clés en gras avec \textbf{...} dans le source
+\newenvironment{algo}
+  {\VerbatimEnvironment\begin{tcolorbox}[codebox]%
+   \begin{Verbatim}[commandchars=\\\{\}, codes={\catcode`$=3}]}
+  {\end{Verbatim}\end{tcolorbox}}
+% Code source (Solidity, JavaScript) : verbatim strict
+\newenvironment{code}
+  {\VerbatimEnvironment\begin{tcolorbox}[codebox]\begin{Verbatim}}
+  {\end{Verbatim}\end{tcolorbox}}
+\newcommand{\kw}[1]{\textbf{#1}}
+
+% --- Bibliographie : étiquettes en gras, sans titre de chapitre automatique ---------
+\makeatletter
+\renewcommand{\@biblabel}[1]{\textbf{[#1]}}
+\newenvironment{references}[1]
+  {\begingroup\renewcommand{\chapter}[2]{}\begin{thebibliography}{#1}%
+   \setlength{\itemsep}{2pt}\raggedright}
+  {\end{thebibliography}\endgroup}
+\makeatother
+
+% Section non numérotée mais présente dans la table des matières
+\newcommand{\sectionsn}[1]{\section*{#1}\phantomsection\addcontentsline{toc}{section}{#1}}
+
+% --- Tableaux -------------------------------------------------------------------
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\entetetab}[1]{\textbf{#1}}
