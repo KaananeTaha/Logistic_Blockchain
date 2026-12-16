@@ -15,7 +15,3 @@ PRODUCT.md
 app-data/
 # Guide de préparation à la présentation (usage interne)
 GUIDE-PRESENTATION.md
-# Modèles fournis par l'encadrant (non redistribués) ; les livrables remplis sont dans livrables/
-Préparation_de_la_restitution_des_projets_informatique/
-# Générateurs des livrables (scripts, images, dépendances) : seuls les documents finaux sont publiés
-livrables/source/
