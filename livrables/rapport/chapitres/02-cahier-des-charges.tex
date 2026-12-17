@@ -1,0 +1,232 @@
+\chapter{Cahier des charges}
+\label{chap:cdc}
+
+\section{Introduction}
+
+Ce chapitre reprend le cahier des charges établi avec le client : le contexte métier, l'existant
+et ses dysfonctionnements, les fonctionnalités et contraintes demandées, puis la solution
+que nous avons proposée et fait valider.
+
+\section{Contexte du projet}
+
+\subsection{Le client}
+
+M. Nabil Tazi est ingénieur en informatique, titulaire d'un doctorat lié à la blockchain. Il
+nous a confié un cas d'usage de la blockchain : la traçabilité d'une chaîne logistique. Dans le
+projet, il est la \textbf{maîtrise d'ouvrage} : il a fourni le cahier des charges et suivi chaque
+étape lors de nos six réunions.
+
+\subsection{Le processus logistique}
+
+Un lot suit toujours le même chemin : le fournisseur le prépare et l'expédie, le transporteur
+le prend en charge, passe éventuellement la douane et un entrepôt, puis l'achemine ; le
+destinataire le reçoit, le contrôle et confirme la livraison. Le gestionnaire attribue les rôles,
+fixe les règles (plage de température, délai) et suit les alertes et les litiges (\cref{fig:processus}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{processus}
+\caption{Processus logistique, acteurs et fil rouge du projet}
+\label{fig:processus}
+\end{figure}
+
+\section{Problématique}
+
+\subsection{L'existant}
+
+Aujourd'hui, chaque acteur enregistre ses opérations dans son propre outil (ERP, tableur,
+bons papier, courriels). Les informations passent d'un acteur à l'autre par des documents
+déclaratifs : bon de livraison, relevé de température imprimé à l'arrivée, échanges de
+courriels en cas de problème.
+
+\subsection{Les dysfonctionnements}
+
+Le \cref{tab:dysfonctionnements} résume les dysfonctionnements de l'existant.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}Y@{}}
+\toprule
+\entetetab{Dysfonctionnement} & \entetetab{Conséquence} \\
+\midrule
+\textbf{Historique modifiable} & Celui qui héberge les données peut les réécrire après coup ;
+  aucune preuve n'est opposable aux autres. \\
+\textbf{Contrôles manuels et tardifs} & Une rupture de la chaîne du froid est découverte à l'arrivée,
+  parfois jamais ; un retard n'est constaté que par le destinataire. \\
+\textbf{Information éparpillée} & Pas de vue commune du lot ; en cas de litige, chaque acteur
+  présente sa version et la résolution prend des jours. \\
+\bottomrule
+\end{tabularx}
+\caption{Dysfonctionnements de l'existant}
+\label{tab:dysfonctionnements}
+\end{table}
+
+\subsection{Énoncé du problème}
+
+Il faut un registre \textbf{commun} (tous voient la même chose), \textbf{inaltérable} (personne ne
+réécrit seul l'historique), \textbf{automatique} (les règles s'appliquent sans arbitre humain) et
+\textbf{respectueux de la confidentialité} (prix et références internes ne sont pas exposés aux
+autres acteurs).
+
+\section{Fonctionnalités demandées}
+
+\subsection{Profils}
+
+Le \cref{tab:profils} décrit les quatre profils d'utilisateurs.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}L{4.2cm}Y@{}}
+\toprule
+\entetetab{Profil} & \entetetab{Description} \\
+\midrule
+\textbf{Fournisseur / Producteur} & Crée le lot initial, renseigne les caractéristiques de fabrication et
+  initie l'enregistrement sur la blockchain. \\
+\textbf{Transporteur / Logisticien} & Prend en charge les lots en transit, met à jour le statut et
+  transmet les données IoT (température, position). \\
+\textbf{Gestionnaire (MOA)} & Supervise la chaîne, gère les accès et le paramétrage des Smart
+  Contracts, consulte les indicateurs et suit les litiges. \\
+\textbf{Destinataire / Client final} & Reçoit la marchandise, valide la réception conforme ou ouvre un
+  litige, consulte l'historique complet. \\
+\bottomrule
+\end{tabularx}
+\caption{Profils d'utilisateurs}
+\label{tab:profils}
+\end{table}
+
+\subsection{Fonctions}
+
+Le canevas de spécifications fonctionnelles du client définit huit fonctions. Le \cref{tab:fonctions}
+donne, pour chacune, les profils concernés (P1 Fournisseur, P2 Transporteur, P3 Gestionnaire,
+P4 Destinataire) ; la \cref{fig:fonctions} les rattache au profil qui les porte.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{4.1cm}Y*{4}{>{\centering\arraybackslash}p{0.55cm}}@{}}
+\toprule
+\entetetab{Fonction} & \entetetab{Contenu} & \entetetab{P1} & \entetetab{P2} & \entetetab{P3} & \entetetab{P4} \\
+\midrule
+\textbf{Fct1 Création et enregistrement du lot} & Nature, quantité, date de fabrication,
+  conditions de transport ; empreinte blockchain ; QR Code & x & & x & \\
+\textbf{Fct2 Mise à jour du statut} & Prise en charge, douane, stockage, transit & & x & x & \\
+\textbf{Fct3 Données IoT} & Température et position remontées pendant le trajet & & x & x & \\
+\textbf{Fct4 Exécution des Smart Contracts} & Vérification automatique des délais et des seuils ;
+  alerte d'anomalie & x & x & x & x \\
+\textbf{Fct5 Consultation par QR Code} & Parcours complet du produit depuis son origine & x & x & x & x \\
+\textbf{Fct6 Validation de la livraison} & Signature de la réception, clôture du transfert de
+  responsabilité & & x & x & x \\
+\textbf{Fct7 Tableau de bord} & Lots en cours, alertes, litiges & & & x & \\
+\textbf{Fct8 Gestion des accès et des règles} & Attribution des rôles, paramétrage des règles & & & x & \\
+\bottomrule
+\end{tabularx}
+\caption{Fonctions demandées et profils concernés}
+\label{tab:fonctions}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fonctions}
+\caption{Les huit fonctions et le profil qui les porte}
+\label{fig:fonctions}
+\end{figure}
+
+\subsection{Contraintes}
+
+\begin{itemize}
+\item \textbf{Confidentialité} : les données commerciales (prix, références internes) ne doivent
+  pas être lisibles par les autres acteurs.
+\item \textbf{Logiciels libres} uniquement, sans licence ni frais de transaction.
+\item \textbf{Décentralisation} : aucun acteur ne doit pouvoir modifier seul l'historique ; le
+  système doit survivre à la panne d'une machine.
+\item \textbf{Réactivité} : une action doit être confirmée en quelques secondes.
+\item \textbf{Simplicité} : utilisable par des opérateurs logistiques sans connaissance de la
+  blockchain.
+\item \textbf{Livrables} : code source, manuel d'utilisation, guide de déploiement.
+\end{itemize}
+
+Lors du debrief du 27 octobre, le client a \textbf{retiré du périmètre} la réservation des
+ressources de transport et de stockage, et demandé qu'\textbf{un motif soit obligatoire} pour
+tout changement des règles d'un lot en cours.
+
+\subsection{Benchmark des solutions}
+
+Avant de retenir une blockchain, nous avons comparé six familles de solutions sur des
+critères tirés directement du problème (\cref{tab:benchmark}).
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}Y*{6}{>{\centering\arraybackslash}p{1.5cm}}@{}}
+\toprule
+\entetetab{Solution} & \entetetab{Vision commune} & \entetetab{Inalté\-rable} & \entetetab{Sans chef unique}
+  & \entetetab{Tolère une panne} & \entetetab{Simpli\-cité} & \entetetab{Coût} \\
+\midrule
+\textbf{Registres séparés (Excel, ERP)} & Non & Non & Oui & Non & Oui & Faible \\
+\textbf{Base centrale chez un acteur} & Oui & Non & Non & Non & Oui & Faible \\
+\textbf{Plateforme d'un tiers (ex. IBM Food Trust)} & Oui & Non & Non & Oui & Oui & Élevé \\
+\textbf{Base répliquée (Raft)} & Oui & Non & Partiel & Oui & Partiel & Moyen \\
+\textbf{Blockchain publique (Ethereum)} & Oui & Oui & Oui & Oui & Non & Élevé \\
+\textbf{Blockchain privée (QBFT)} & Oui & Oui & Oui & Oui & Partiel & Faible \\
+\bottomrule
+\end{tabularx}
+\caption{Comparaison des solutions possibles}
+\label{tab:benchmark}
+\end{table}
+
+La blockchain publique remplit les critères de confiance mais expose les données commerciales
+à tous et fait payer chaque écriture. Une plateforme tierce déplace la confiance vers ce tiers.
+Plusieurs entreprises connues qui écrivent, qui ne se font pas entièrement confiance et qui
+n'acceptent pas d'arbitre unique : c'est exactement le cas d'usage d'une \textbf{blockchain privée}
+(dite permissionnée) \cite{nakamoto08}, \cite{buterin14}.
+
+\section{Solution proposée}
+
+\subsection{Principe}
+
+Chaque acteur héberge une machine qui fait tourner l'application et un \textbf{nœud} de la
+blockchain. Toutes les machines gardent une copie complète du registre et votent sur
+chaque bloc. Un \textbf{Smart Contract} commun définit les rôles, le cycle de vie d'un lot et les
+règles. Chaque action est \textbf{signée} par la clé privée de son auteur, \textbf{vérifiée} par le contrat
+sur chaque nœud, \textbf{copiée} sur toutes les machines et \textbf{relue} par quiconque possède le QR
+Code (\cref{fig:architecture}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{architecture}
+\caption{Architecture de la solution : trois couches sur chaque machine, quatre machines validatrices}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Maquettes et écrans}
+
+Les maquettes, présentées au client le 27 octobre, ont abouti aux écrans suivants :
+une connexion par compte (\cref{fig:connexion}), puis une page d'accueil propre à chaque rôle
+(\cref{fig:gestionnaire}). La page publique du lot, ouverte par le QR Code, est pensée d'abord
+pour un téléphone (\cref{fig:mobile}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{ecran-connexion}
+\caption{Écran de connexion : choix du compte enregistré sur la machine}
+\label{fig:connexion}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{accueil-gestionnaire}
+\caption{Accueil du Gestionnaire : indicateurs et liste \enquote{À traiter}}
+\label{fig:gestionnaire}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[height=0.55\textheight]{page-publique-mobile}
+\caption{Page publique d'un lot, ouverte par le QR Code sur un téléphone}
+\label{fig:mobile}
+\end{figure}
+
+\section{Conclusion}
+
+Le cahier des charges fixe huit fonctions, quatre profils et des contraintes fortes de
+confidentialité et de décentralisation. Le benchmark oriente vers une blockchain privée, et la
+solution proposée répartit sur chaque machine un nœud, une application et une interface.
+Le chapitre suivant détaille comment nous l'avons réalisée.

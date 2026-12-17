@@ -1,0 +1,97 @@
+\chapter*{Conclusion générale}
+\phantomsection\addcontentsline{toc}{chapter}{Conclusion générale}
+
+\sectionsn{Bilan}
+
+Le \cref{tab:bilan} compare les exigences du cahier des charges à ce qui a été réalisé.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{5.6cm}L{2cm}Y@{}}
+\toprule
+\entetetab{Exigence du cahier des charges} & \entetetab{État} & \entetetab{Remarque} \\
+\midrule
+\textbf{Fct1 à Fct3 : lot, transport, données IoT} & Réalisé & QR Code et étiquette ; capteurs simulés par script \\
+\textbf{Fct4 : exécution des Smart Contracts} & Réalisé & Rupture du froid et retard ; keeper toutes les 10~s \\
+\textbf{Fct5 : consultation par QR Code} & Réalisé & Page publique sans compte, intégrité vérifiée \\
+\textbf{Fct6 : validation de la livraison} & Réalisé & Livraison conforme ou litige motivé \\
+\textbf{Fct7 et Fct8 : tableau de bord, accès, règles} & Réalisé & À traiter, alertes, rôles, règles avec motif \\
+\textbf{Confidentialité, logiciels libres, réactivité} & Réalisé & Empreintes sur la chaîne ; Besu ; bloc de 2~s \\
+\textbf{Manuel d'utilisation, guide de déploiement} & Réalisé & Tutoriel intégré, README et documentation du dépôt \\
+\textbf{Réservation des ressources de transport et de stockage} & Hors périmètre & Retirée sur décision du client \\
+\bottomrule
+\end{tabularx}
+\caption{Bilan : prévu et réalisé}
+\label{tab:bilan}
+\end{table}
+
+\sectionsn{Points forts et points faibles}
+
+\paragraph{Points forts.} Un historique que personne ne peut réécrire seul ; des règles appliquées
+par le contrat sur chaque nœud ; des données privées qui restent chez leur auteur ; une
+installation en une commande ; une interface qui rend la blockchain visible sans l'imposer.
+
+\paragraph{Points faibles.} Les clés des utilisateurs sont gardées (chiffrées) par l'application qui les
+héberge ; les échanges entre applications sont en HTTP, à réserver à un réseau local ou à
+un VPN ; l'ordre des statuts de transport n'est pas imposé par le contrat ; les notes hors
+chaîne ne sont lisibles ailleurs que si la machine de leur auteur est en ligne ; pendant la
+démonstration, les quatre validateurs sont tenus par la même équipe.
+
+\sectionsn{Enseignements}
+
+Le projet nous a appris à partir du problème plutôt que de la technologie : le benchmark a
+justifié la blockchain avant de la choisir. Il nous a aussi confrontés aux réalités d'un système
+distribué (pare-feu, horloges, coupures), que seul un test sur de vraies machines révèle, et
+à l'importance d'expliquer à l'utilisateur ce que fait le système. Enfin, travailler à quatre
+sur un même dépôt avec branches et revues nous a imposé une discipline d'intégration.
+
+\sectionsn{Perspectives}
+
+Le \cref{tab:production} indique ce qui changerait pour passer du prototype à la production.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{2.4cm}L{5.4cm}Y@{}}
+\toprule
+\entetetab{Sujet} & \entetetab{Aujourd'hui} & \entetetab{En production} \\
+\midrule
+\textbf{Clés} & Gardées chiffrées par l'application & Un portefeuille par acteur (ex. MetaMask) \\
+\textbf{Données privées} & Un fichier JSON par machine & Une base PostgreSQL par organisation, avec sauvegardes \\
+\textbf{Réseau} & Code d'invitation, HTTP local & HTTPS partout ; liste des nœuds autorisés (permissioning) \\
+\textbf{Consensus} & 4 validateurs tenus par la même équipe & Un validateur par organisation distincte \\
+\textbf{Capteurs} & Simulés par un script & Vrais capteurs IoT connectés à la passerelle \\
+\textbf{Suivi} & Notifications dans l'application & E-mail ; rôle Auditeur en lecture seule \\
+\bottomrule
+\end{tabularx}
+\caption{Du prototype à la production}
+\label{tab:production}
+\end{table}
+
+La même architecture convient à tout domaine où plusieurs acteurs qui ne se font pas
+entièrement confiance partagent un historique : rappel ciblé d'un lot en pharmacie, diplômes
+vérifiables par QR Code, suivi de maintenance des pièces d'avion, commerce international.
+
+\needspace{15\baselineskip}
+\sectionsn{Planning de déploiement}
+
+Le \cref{tab:deploiement} propose un déploiement en quatre phases.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{3.1cm}L{2.75cm}Y@{}}
+\toprule
+\entetetab{Phase} & \entetetab{Durée indicative} & \entetetab{Contenu} \\
+\midrule
+\textbf{1. Préparation} & 1 mois & Portefeuilles par acteur, HTTPS, liste des nœuds autorisés, base
+  de données par organisation \\
+\textbf{2. Pilote} & 2 à 3 mois & Un fournisseur, un transporteur, un destinataire et le gestionnaire ;
+  une ligne de produits sous température dirigée ; vrais capteurs \\
+\textbf{3. Bilan du pilote} & 1 mois & Mesure des litiges résolus, des ruptures détectées et du temps
+  gagné ; ajustement des règles \\
+\textbf{4. Extension} & Continue & Nouveaux partenaires, chacun avec son nœud ; un validateur par
+  organisation \\
+\bottomrule
+\end{tabularx}
+\caption{Planning de déploiement proposé}
+\label{tab:deploiement}
+\end{table}

@@ -1,0 +1,139 @@
+\chapter*{Introduction générale}
+\phantomsection\addcontentsline{toc}{chapter}{Introduction générale}
+
+\sectionsn{Contexte}
+
+Une chaîne logistique fait intervenir plusieurs entreprises indépendantes : le \textbf{fournisseur}
+qui prépare et expédie un lot, le \textbf{transporteur} qui le prend en charge, le dédouane,
+le stocke et l'achemine, le \textbf{destinataire} qui le reçoit, et le \textbf{gestionnaire} qui pilote
+l'ensemble. Chacune tient ses propres registres, dans son propre système d'information.
+Notre client, M. Nabil Tazi, ingénieur en informatique titulaire d'un doctorat lié à la
+blockchain, nous a confié la conception d'un registre commun à ces acteurs.
+
+Le cas qui nous a servi de fil rouge tout au long du projet : \textbf{500 vaccins antigrippaux}
+expédiés de Casablanca à Marrakech, à garder \textbf{entre 2 et 8~°C} et à livrer \textbf{sous 48~heures}.
+Quatre acteurs, quatre entreprises, quatre systèmes d'information différents.
+
+\sectionsn{Problématique}
+
+Quand ce lot arrive trop chaud ou en retard, chaque acteur présente sa version des faits,
+tirée de ses propres fichiers, que lui seul peut modifier. Les contrôles sont manuels et
+souvent faits trop tard. La question posée par le projet est donc :
+
+\begin{center}
+\begin{minipage}{0.8\textwidth}
+\centering\itshape
+Comment permettre à des entreprises qui ne se font pas entièrement confiance de partager
+un historique fiable, que personne ne peut réécrire seul, où les règles (température, délais)
+sont vérifiées automatiquement, sans exposer leurs données commerciales ?
+\end{minipage}
+\end{center}
+
+\sectionsn{Démarche}
+
+Nous avons suivi une démarche itérative en cinq phases : analyse, conception, réalisation,
+recette et restitution. Le client a été rencontré six fois : ses besoins ont été recueillis le
+24 septembre, nos recherches et le framework retenu lui ont été présentés le 1\textsuperscript{er} octobre,
+puis un \textbf{debrief} sur une première maquette, le 27 octobre, a permis de recadrer le périmètre
+et d'ajouter des exigences. Les réunions suivantes lui ont montré chaque nouvelle version de
+l'application et de la présentation (\cref{tab:reunions}).
+La réalisation a avancé par incréments livrés et démontrés, chaque membre travaillant sur
+sa branche Git et intégrant par demande de fusion (\emph{pull request}) sur GitHub.
+
+Le problème a été découpé en quatre sous-problèmes, qui structurent la suite du rapport :
+\begin{enumerate}
+\item \textbf{Le registre et ses règles} : quelles données inscrire, qui a le droit d'écrire quoi,
+  comment les règles s'appliquent sans arbitre. Réponse : un Smart Contract.
+\item \textbf{Le réseau} : comment plusieurs machines tiennent la même copie et se mettent
+  d'accord sur chaque bloc. Réponse : un réseau Hyperledger Besu à consensus QBFT.
+\item \textbf{L'application} : signer au nom de chaque acteur, garder les données privées hors
+  chaîne, déclencher les contrôles de délai, rejoindre le réseau sans compétence technique.
+\item \textbf{L'interface} : une page par rôle, une page publique ouverte par le QR Code, et la
+  possibilité de voir ce que fait la blockchain sans l'imposer.
+\end{enumerate}
+
+\sectionsn{Organisation de l'équipe}
+
+Le \cref{tab:equipe} donne la répartition des responsabilités. Chaque tâche du planning a
+un ou deux responsables (\cref{tab:taches}).
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}Y@{}}
+\toprule
+\entetetab{Membre} & \entetetab{Responsabilités principales} \\
+\midrule
+\textbf{Nizar El Kardoudi} & Réseau Besu, consensus QBFT, tests multi-machines \\
+\textbf{Ikhlass Moutaouakil} & Analyse, cahier des charges, benchmark, tests et documentation \\
+\textbf{Mohamed Taha Kaanane} & Architecture, Smart Contract, backend, coordination technique \\
+\textbf{Saad Mottassaf} & Interface web et UX, page publique, relation client \\
+\bottomrule
+\end{tabularx}
+\caption{Répartition des responsabilités dans l'équipe}
+\label{tab:equipe}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}YL{2.9cm}L{2.6cm}@{}}
+\toprule
+\entetetab{Phase} & \entetetab{Tâche} & \entetetab{Période (2026)} & \entetetab{Responsables} \\
+\midrule
+\textbf{Analyse} & Expression des besoins avec le client & 21/09 $\to$ 02/10 & Ikhlass, Saad \\
+\textbf{Analyse} & Rédaction du cahier des charges & 21/09 $\to$ 02/10 & Ikhlass \\
+\textbf{Analyse} & Benchmark et choix de la blockchain & 28/09 $\to$ 09/10 & Ikhlass, Nizar \\
+\textbf{Conception} & Architecture (sur et hors chaîne) & 28/09 $\to$ 09/10 & Taha \\
+\textbf{Conception} & Smart Contract : rôles et cycle de vie & 05/10 $\to$ 16/10 & Taha \\
+\textbf{Conception} & Maquettes de l'interface par rôle & 05/10 $\to$ 16/10 & Saad \\
+\textbf{Réalisation} & Smart Contract Solidity et tests & 05/10 $\to$ 30/10 & Taha, Ikhlass \\
+\textbf{Réalisation} & API Node.js, signature, hors chaîne & 12/10 $\to$ 06/11 & Taha \\
+\textbf{Réalisation} & Réseau Besu QBFT et persistance & 12/10 $\to$ 30/10 & Nizar \\
+\textbf{Réalisation} & Interface web par rôle & 26/10 $\to$ 27/11 & Saad \\
+\textbf{Réalisation} & Alertes, keeper, page publique QR & 09/11 $\to$ 27/11 & Saad, Taha \\
+\textbf{Réalisation} & Coulisses, registre, connexion des machines & 16/11 $\to$ 11/12 & Nizar, Taha \\
+\textbf{Réalisation} & Tutoriel et documentation & 30/11 $\to$ 11/12 & Ikhlass \\
+\textbf{Recette} & Scénarios de test et simulateur IoT & 19/10 $\to$ 11/12 & Ikhlass \\
+\textbf{Recette} & Test sur 4 machines réelles & 19/10 $\to$ 20/11 & Nizar, Taha \\
+\textbf{Restitution} & Rapport du projet & 30/11 $\to$ 18/12 & Ikhlass, Taha \\
+\textbf{Restitution} & Présentation et répétitions & 07/12 $\to$ 18/12 & Saad, Nizar \\
+\bottomrule
+\end{tabularx}
+\caption{Tâches, périodes et responsables}
+\label{tab:taches}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{gantt}
+\caption{Diagramme de Gantt du projet, jalons et réunions client}
+\label{fig:gantt}
+\end{figure}
+
+Jalons (\cref{fig:gantt}) : premier test sur 4 machines (24/10) ; test 4 machines réussi (16/11) ;
+soutenance (18/12). Les réunions avec le client sont résumées dans le \cref{tab:reunions}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}Y@{}}
+\toprule
+\entetetab{Date} & \entetetab{Objet de la réunion avec le client} \\
+\midrule
+24/09/2026 & Première réunion : expression des besoins du client \\
+01/10/2026 & Présentation de nos recherches et du framework retenu \\
+27/10/2026 & Debrief sur une première maquette de l'application, démontrée en local \\
+17/11/2026 & Application complète, quelques défauts mineurs ; première version de la présentation \\
+30/11/2026 & Affinage de la présentation \\
+10/12/2026 & Application après la refonte de l'interface ; dernière version de la présentation \\
+\bottomrule
+\end{tabularx}
+\caption{Réunions avec le client}
+\label{tab:reunions}
+\end{table}
+
+\sectionsn{Plan du rapport}
+
+Le \cref{chap:cdc} présente le cahier des charges : contexte, problématique, fonctionnalités
+demandées et solution proposée. Le \cref{chap:realisation} décrit la réalisation : choix techniques
+argumentés, architecture, spécifications et algorithmes principaux. Le \cref{chap:experimentation}
+présente l'expérimentation sous forme de guide d'utilisation, puis les tests. La conclusion générale
+dresse le bilan et les perspectives, dont un planning de déploiement.
