@@ -1,0 +1,37 @@
+{
+  "lots": {
+    "0x3ad504723458b5d3002b573d37202c6901e42debc2d2dc4c10fecbe1f97a3623": {
+      "numeroLot": "VAX-2026-0412",
+      "prixUnitaireMAD": 85
+    },
+    "0xd2dbc96438e2f3d07395dbfeb8ef8ac6ebc556c25bb68bc4216fc0895aea4071": {
+      "numeroLot": "VAX-2026-0412",
+      "prixUnitaireMAD": 10000
+    },
+    "0x353c6611334f1c6fa7ad03d786e8d075cc3a1110d0bb382b36c44ffd1618bbc1": {
+      "numeroLot": "VAX-2026-0412",
+      "prixUnitaireMAD": 85,
+      "client": "Pharmacie Centrale Marrakech"
+    },
+    "0xf8377526e08718e8bd3375071200c77e87cb1c9e7eab0d614e0f1ee6d3427634": {
+      "numeroLot": "VAX-2026-0412",
+      "prixUnitaireMAD": 85,
+      "client": "Pharmacie Centrale Marrakech"
+    },
+    "0xa1855117b8f6f70f0e25d2b491ee36c0b68cd117b16bd55b88946e102e37fd17": {
+      "numeroLot": "VAX-2026-0412",
+      "prixUnitaireMAD": 85,
+      "client": "Pharmacie Centrale Marrakech"
+    }
+  },
+  "notes": {
+    "0xebae2ab6a765d243833cf9a85eb90519a6068d4387795dee1e1b19701080e4ca": "Pris en charge à l'entrepôt de Casablanca",
+    "0x7359f2045b3c1eedddb125f25321145ed2937e38299936d45ddd8eede9b3adfa": "Contrôle douanier, port de Casablanca",
+    "0x4396ecf1e7aeacccc69064ec5724107ed272d918cd8ab7247a7b81478be3268b": "Départ vers Marrakech via l'A7",
+    "0xbf961e3b96caf66b78dc5e4548e41fe2e909c094eb1fcfba9f7c83611c42c654": "Rupture de la chaîne du froid constatée (12,4 °C)",
+    "0xc4388c0eaeca8d8b4f48786df8517bc8ca379e8cf9566af774448e46e816657d": "casa",
+    "0x2545dec49759fdb05749265428808fc17f932d1c95dfc9243757498ac88fdcf0": "rabat",
+    "0xe5ec0ee00b0d218f56fe624002845657ac93ec1216414e1e5f7afa7d05a262bf": "colis endomagee",
+    "0xfe24e0e2f71efbd308b0aacf73087d37b20b120244eeee479cf3706ed48341b8": "Rupture chaine froide"
+  }
+}
